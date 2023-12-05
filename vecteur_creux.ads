@@ -5,7 +5,20 @@
 
 package Vecteurs_Creux is
 
-	type T_Vecteur_Creux is limited private;
+	type T_Cellule;
+
+	type T_Vecteur_Creux is access T_Cellule;
+
+	type T_Cellule is
+		record
+			Indice : Integer;
+			Valeur : Float;
+			Suivant : T_Vecteur_Creux;
+			-- Invariant :
+			--   Indice >= 1;
+			--   Suivant = Null or else Suivant.all.Indice > Indice;
+			--   	-- cellules sont stockées dans l'ordre croissant des indices
+		end record;
 
 
 	-- Initialiser un vecteur creux.  Il est nul.
@@ -74,21 +87,8 @@ package Vecteurs_Creux is
 		Post => Nombre_Composantes_Non_Nulles'Result >= 0;
 
 
-private
 
-	type T_Cellule;
 
-	type T_Vecteur_Creux is access T_Cellule;
-
-	type T_Cellule is
-		record
-			Indice : Integer;
-			Valeur : Float;
-			Suivant : T_Vecteur_Creux;
-			-- Invariant :
-			--   Indice >= 1;
-			--   Suivant = Null or else Suivant.all.Indice > Indice;
-			--   	-- cellules sont stockées dans l'ordre croissant des indices
-		end record;
+	
 
 end Vecteurs_Creux;
