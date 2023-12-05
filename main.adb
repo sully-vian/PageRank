@@ -1,12 +1,14 @@
 procedure Main is
 
-    package Float_Matrice is new Matrice (T_Reel => Float);
+    subtype JSP_Encore is Float;
+    package PR_Matrice is new Matrice (T_Reel => JSP_Encore);
+    use PR_Matrice;
 
-    -- renvoie S
+    -- Calcule puis renvoie S
     function Modif_1 (H : in T_Matrice) return T_Matrice is
         S    : T_Matrice;
-        Zero : constant T_Vecteur := (1 .. N => 0.0);
-        L    : constant T_Vecteur := (1 .. N => 1 / N);
+        Zero : constant T_Vecteur := (1 .. N => 0.0); -- vecteur nul
+        L : constant T_Vecteur := (1 .. N => 1 / N); -- vecteur de remplissage
     begin
         for I in 1 .. N loop
             if H (I) = Zero then
@@ -15,9 +17,10 @@ procedure Main is
                 S (I) := H (I);
             end if;
         end loop;
+        return S;
     end Modif_1;
 
-    -- renvoie G
+    -- Calcule puis Renvoie G
     function Modif_2 (S : in T_Matrice) return T_Matrice is
         G, E : T_Matrice;
     begin
@@ -31,10 +34,10 @@ procedure Main is
     end Modif_2;
 
     N         : constant Integer;
-    Eps       : constant Float := 0.01;
-    Alpha     : constant Float := 0.85;
-    Exit_Flag : Integer        := 0;
-    Iter      : Integer        := 0;
+    Eps       : constant JSP_Encore := 0.01;
+    Alpha     : constant JSP_Encore := 0.85;
+    Exit_Flag : Integer             := 0;
+    Iter      : Integer             := 0;
     H, S, G   : T_Matrice (1 .. N, 1 .. N);
     Pi, Temp  : T_Vecteur (1 .. N);
 
