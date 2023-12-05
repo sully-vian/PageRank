@@ -19,6 +19,7 @@ procedure Main is
         end loop;
     end "*";
 
+    -- produit scalaire * matrice
     function "*" (X : Float; M : T_Matrice) return T_Matrice is
         P : T_Matrice;
     begin
@@ -31,7 +32,7 @@ procedure Main is
 
     -- renvoie la norme d'un vecteur
     function Difference (V1, V2 : in T_Vecteur) return Float is
-        S : Float := 0;
+        S : Float := 0.0;
     begin
         for I in 1 .. N loop
             S := S + (V1 (I) - V2 (I))**2;
@@ -41,9 +42,17 @@ procedure Main is
 
     -- renvoie S
     function Modif_1 (H : in T_Matrice) return T_Matrice is
-        S : T_Matrice;
+        S    : T_Matrice;
+        Zero : constant T_Vecteur := (1 .. N => 0.0);
+        L    : constant T_Vecteur := (1 .. N => 1 / N);
     begin
-        null; -- TODO
+        for I in 1 .. N loop
+            if H (I) = Zero then
+                S (I) := L;
+            else
+                S (I) := H (I);
+            end if;
+        end loop;
     end Modif_1;
 
     -- renvoie G
@@ -59,6 +68,7 @@ procedure Main is
         return G;
     end Modif_2;
 
+    N         : constant Integer;
     Eps       : constant Float := 0.01;
     Alpha     : constant Float := 0.85;
     Exit_Flag : Integer        := 0;
