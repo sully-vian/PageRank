@@ -1,0 +1,64 @@
+with Matrice_Creuse;
+
+procedure Main is
+
+    subtype JSP_Encore is Float;
+    package PR_Matrice is new Matrice (T_Reel => JSP_Encore);
+    use PR_Matrice;
+
+    -- Calcule puis renvoie S
+    function Modif_1 (H : in T_Matrice) return T_Matrice is
+        S    : T_Matrice;
+        Zero : constant T_Vecteur := (1 .. N => 0.0); -- vecteur nul
+        L : constant T_Vecteur := (1 .. N => 1 / N); -- vecteur de remplissage
+    begin
+        for I in 1 .. N loop
+            if H (I) = Zero then
+                S (I) := L;
+            else
+                S (I) := H (I);
+            end if;
+        end loop;
+        return S;
+    end Modif_1;
+
+    -- Calcule puis Renvoie G
+    function Modif_2 (S : in T_Matrice) return T_Matrice is
+        G : T_Matrice;
+    begin
+        
+        G:= plusfois(S, alpha, (1-alpha)/N);
+
+        return(G);
+    end Modif_2;
+
+    N         : constant Integer;
+    Eps       : constant JSP_Encore := 0.01;
+    Alpha     : constant JSP_Encore := 0.85;
+    Exit_Flag : Integer             := 0;
+    Iter      : Integer             := 0;
+    H, S, G   : T_Matrice (1 .. N, 1 .. N);
+    Pi, Temp  : T_Vecteur (1 .. N);
+
+begin
+
+    -- obtention de G
+    S := Modif_1 (H);
+    G := Modif_2 (S);
+
+    -- Calculs successifs des poids
+    while Exit_Flag = 0 loop
+        Temp := Pi;
+        Pi   := Pi * G;
+
+        Iter := Iter + 1;
+
+        -- Vérifier les cas d'arret
+        if k > Max_Iter then
+            Exit_Flag := 1;
+        elsif Norme (Pi - Temp) < Eps then
+            Exit_Flag := 2;
+        end if;
+    end loop;
+
+end Main;
