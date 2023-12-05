@@ -1,49 +1,20 @@
-with T_Matrice; use T_Matrice;
-
 procedure Main is
 
-    type T_Matrice is array (1 .. N, 1 .. N) of Float;
-    type T_Vecteur is array (1 .. N) of Float;
-
-    -- produit vecteur * matrice
-    function "*" (V : T_Vecteur; M : T_Matrice) return T_Vecteur is
-        U : T_Vecteur;
-        S : Float;
-    begin
-        for I in 1 .. N loop
-            S := 0;
-            for J in 1 .. N loop
-                S := S + V (J) + M (I, J);
-            end loop;
-            U (I) := S;
-        end loop;
-    end "*";
-
-    function "*" (X : Float; M : T_Matrice) return T_Matrice is
-        P : T_Matrice;
-    begin
-        for I in 1 .. N loop
-            for J in 1 .. N loop
-                P (I, J) := X * M (I, J);
-            end loop;
-        end loop;
-    end "*";
-
-    -- renvoie la norme d'un vecteur
-    function Difference (V1, V2 : in T_Vecteur) return Float is
-        S : Float := 0;
-    begin
-        for I in 1 .. N loop
-            S := S + (V1 (I) - V2 (I))**2;
-        end loop;
-        return S;
-    end Difference;
+    package Float_Matrice is new Matrice (T_Reel => Float);
 
     -- renvoie S
     function Modif_1 (H : in T_Matrice) return T_Matrice is
-        S : T_Matrice;
+        S    : T_Matrice;
+        Zero : constant T_Vecteur := (1 .. N => 0.0);
+        L    : constant T_Vecteur := (1 .. N => 1 / N);
     begin
-        null; -- TODO
+        for I in 1 .. N loop
+            if H (I) = Zero then
+                S (I) := L;
+            else
+                S (I) := H (I);
+            end if;
+        end loop;
     end Modif_1;
 
     -- renvoie G
@@ -59,12 +30,13 @@ procedure Main is
         return G;
     end Modif_2;
 
+    N         : constant Integer;
     Eps       : constant Float := 0.01;
     Alpha     : constant Float := 0.85;
     Exit_Flag : Integer        := 0;
-    K         : Integer        := 0;
-    H, S, G   : T_Matrice;
-    Pi, Temp  : T_Vecteur;
+    Iter      : Integer        := 0;
+    H, S, G   : T_Matrice (1 .. N, 1 .. N);
+    Pi, Temp  : T_Vecteur (1 .. N);
 
 begin
 
@@ -77,12 +49,12 @@ begin
         Temp := Pi;
         Pi   := Pi * G;
 
-        K := K + 1;
+        Iter := Iter + 1;
 
         -- Vérifier les cas d'arret
         if k > Max_Iter then
             Exit_Flag := 1;
-        elsif Difference (Pi, Temp) < Eps then
+        elsif Norme (Pi - Temp) < Eps then
             Exit_Flag := 2;
         end if;
     end loop;
