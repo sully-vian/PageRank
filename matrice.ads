@@ -1,35 +1,36 @@
--- Défintion de structure de donnée matrice
+-- Défintion de structures de données vecteur et matrice pleins et les opérations utiles au calcul du PageRank
+
+generic
+
+    type T_Reel is digits <>;
 
 package Matrice is
 
-    type T_Taille is array (1 .. 2) of Integer;
-    type T_Matrice is array (Integer range <>, Integer range <>) of Float;
+    -- * -------------------- DÉFINITION DES TYPES --------------------
 
-    -- renvoie un couple d'entiers
-    function Taille (A : in T_Matrice) return T_Taille;
+    type T_Vecteur is array (Integer range <>) of T_Reel;
+    type T_Matrice is array (Integer range <>, Integer range <>) of T_Reel;
 
-    -- renvoie la somme terme à terme de A et B
-    function "+" (A, B : in T_Matrice) return T_Matrice with
-       Pre => Taille (A) = Taille (B);
+    -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
-    -- renvoie le produit matriciel de A et B
-    function "*" (A, B : in T_Matrice) return T_Matrice with
-       Pre  => Taille (A) (2) = Taille (B) (1);
+    -- norme d'un vecteur
+    function Norme (V : in T_Vecteur) return T_Reel;
 
-    -- renvoie le produit de la matrice A par le scalaire x à droite
-    function "*" (A : in T_Matrice; x : in Float) return T_Matrice;
+    -- différence vecteur - vecteur
+    function "-" (V1, V2 : in T_Vecteur) return T_Vecteur;
 
-    -- renvoie le produit de la matrice A par le scalaire x à gauche
-    function "*" (x : in Float; A : in T_Matrice) return T_Matrice;
+    -- * -------------------- OPÉRATIONS SUR LES MATRICES --------------------
 
-    -- renvoie la transposée de A
-    function Transpose (A : in T_Matrice) return T_Matrice with
-       Post =>
-        Taille (A) (1) = Taille (Transpose'Result) (2) and
-        Taille (A) (2) = Taille (Transpose'Result) (1);
+    -- somme matrice + matrice
+    function "+" (A, B : in T_Matrice) return T_Matrice;
 
-    -- affiche la matrice A
-    procedure Afficher (A : in T_Matrice);
+    -- produit scalaire * matrice
+    function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice;
+
+    -- * -------------------- OPÉRATIONS TRANSVERSES --------------------
+
+    -- produit vecteur * matrice
+    function "*" (V : in T_Vecteur; M : in T_Matrice) return T_Vecteur;
 
 private
 
