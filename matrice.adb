@@ -49,7 +49,7 @@ package body Matrice is
 
     function "*" (V : T_Vecteur; M : T_Matrice) return T_Vecteur is
         U : T_Vecteur;
-        S : Float;
+        S : T_Reel;
     begin
         for I in 1 .. N loop
             S := 0;
