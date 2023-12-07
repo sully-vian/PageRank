@@ -85,7 +85,7 @@ package body Matrice is
                 end if;
             end loop;
 
-            if J = N + 2 then -- Si la ligne est nulle,
+            if (J = N + 2) then -- Si la ligne est nulle,
                 for J in 1 .. N loop -- on la remplace
                     S (I, J) := 1.0 / T_Reel (N);
                 end loop;
@@ -119,18 +119,26 @@ package body Matrice is
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-        Dummy   : Integer;
         H       : T_Matrice := (1 .. N => (1 .. N => 0.0));
         S1, S2  : Integer;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
+        -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
+        Ligne := To_Unbounded_String (Get_Line (File => Fichier));
+
+
         while not End_Of_File (Fichier) loop
+
+            -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
             H (S1, S2) := 1.0;
+
         end loop;
+
         Close (Fichier);
         return H;
+        
     end Extraire;
 
     -- Calcule le PageRank
