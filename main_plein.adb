@@ -5,6 +5,7 @@ procedure Main is
     use PR_Matrice;
 
     -- Calcule puis renvoie S
+    -- S est égale à H sauf sur les lignes nulles de H, qui sont remplacées par 
     function Modif_1 (H : in T_Matrice) return T_Matrice is
         S    : T_Matrice;
         Zero : constant T_Vecteur := (1 .. N => 0.0); -- vecteur nul

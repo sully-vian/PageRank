@@ -1,116 +1,232 @@
 with Ada.Text_IO;           use Ada.Text_IO;
+with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Command_Line;      use Ada.Command_Line;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Matrice;
+--  with Matrice_Creuse;        use Matrice_Creuse;
 
 procedure Main_Main is -- et pas Pied_Pied
 
-    type T_Args is record
-        A, E : T_Arg_Float;
-        K    : T_Arg_Integer;
-        P, C : T_Arg_None;
-        R    : T_Arg_String;
-    end record;
-
-    type T_Arg_Float is record
-        Fourni : Boolean;
-        Val    : Float;
-    end record;
-
-    type T_Arg_Integer is record
-        Fourni : Boolean;
-        Val    : Integer;
-    end record;
-
-    type T_Arg_None is record
-        Fourni : Boolean;
-    end record;
-
-    type T_Arg_String is record
-        Fourni : Boolean;
-        Val    : Unbounded_String;
-    end record;
-
-    Args : T_Args;
-
-    -- fonction qui récupère les Arguments et les stocke
-    procedure Get_Args (Args : out T_Args) is
+    -- Affiche la documentation de la fonction
+    procedure Afficher_Doc is
     begin
-        for Arg in Argument'Range loop
+        New_Line;
+        Put_Line ("----------| GÉNÉRALITÉ |----------");
+        New_Line;
+        Put_Line
+           ("Ce programme permet de calculer la ""popularité"" de nœuds dans un graphe orienté à l'aide de l'algorithme de PageRank.");
+        New_Line;
+        Put_Line ("Utilisation :");
+        Set_Col (5);
+        Put_Line
+           ("> ./pagerank [-A <valeur>] [-K <valeur>] [-E <valeur>] [-P] [-C] [-R <prefixe>] sujet.net");
+        New_Line;
 
-            case Arg (1 .. 2) is
-                when "-A" =>
-                    Args.A.Fourni := True;
-                    Args.A.Val    := Arg (1 .. Arg'Last);
-                when "-K" =>
-                    Args.K.Fourni := True;
-                    Args.K.Val    := Arg (1 .. Arg'Last);
-                when "-E" =>
-                    Args.E.Fourni := True;
-                    Args.E.Val    := Arg (1 .. Arg'Last);
-                when "-P" =>
-                    Args.P.Fourni := True;
-                    Args.P.Val    := Arg (1 .. Arg'Last);
-                when "-C" =>
-                    Args.C.Fourni := True;
-                    Args.C.Val    := Arg (1 .. Arg'Last);
-                when "-R" =>
-                    Args.R.Fourni := True;
-                    Args.R.Val    := Arg (1 .. Arg'Last);
-            end case;
+        Put_Line ("----------| OPTIONS |----------");
+        New_Line;
+        Put_Line ("-A <valeur>");
+        Set_Col (5); -- Indente de 5 colonnes
+        Put_Line
+           ("Définir la valeur de alpha. Laveleur doit être comprise entre 0 et 1au sens large. Si l'option -A n'est pas précisée, on utilisera 0.85.");
+        New_Line;
+        Put_Line ("-K <valeur>");
+        Set_Col (5);
+        Put_Line
+           ("Définir l'indice k du vecteur poids à calculer, πk, grâce à l'algorithme PageRank. La valeur doit être un entier positif. Sa valeur par défaut est 150.");
+        New_Line;
+        Put_Line ("-E <valeur>");
+        Set_Col (5);
+        Put_Line
+           ("Définir une précision (un epsilon) qui permettra d'interrompre le calcul du PageRank si le vecteur poids est à une distance du vecteur poids précédent strictement inféreure à epsilon. La valeur est un nombre réel positif. Sa valeur par défaut est 0.0 (donc désactivé). La valeur de l'option -K limitera le nombre de termes de πk calculés. Ceci garantira la terminaison du programme. La distance entre deux vecteurs sera la plus grande des distances entre les composantes des deux vecteurs (valeur absolue de la différence des composantes).");
+        New_Line;
+        Put_Line ("-P");
+        Set_Col (5);
+        Put_Line
+           ("Choisir l'algorithme avec des matrices pleines (la matrice G est calculée).");
+        New_Line;
+        Put_Line ("-C");
+        Set_Col (5);
+        Put_Line
+           ("Choisir l'algorithme avec des matrices creuses (la matrice G n'est pas calculée). C'est l'algorithme qui est mis en œuvre par défaut.");
+        New_Line;
+        Put_Line ("-R <prefixe>");
+        Set_Col (5);
+        Put_Line
+           ("Choisir le préfixe des fichiers résultats, par défaut ""output"". Les fichiers produits seront donc <prefixe>.pr pour le classement des nœuds et <prefixe>.prw pour les poids.");
 
+        New_Line;
+        Put_Line ("----------| EXEMPLES D'UTILISATION |----------");
+        New_Line;
+        Put_Line ("Exemple 1");
+        Set_Col (5);
+        Put_Line ("> ./pagerank sujet.net");
+        New_Line;
+        Put_Line
+           ("Cet appel analyse le fichier sujet.net en version matrice creuse, avec calcul de l'indice 150 et une valeur de alpha à 0.85, epsilon valant 0.0. Il enregistrera les résultats dans output.pr et output.prw.");
+
+        New_Line;
+        Put_Line ("Exemple 2");
+        Set_Col (5);
+        Put_Line ("> ./pagerank -P -A 0.90 -K 20 sujet2.net");
+        New_Line;
+        Put_Line
+           ("Cet appel analyse  le fichier exemple2.net avec une valeur de alpha à 0.90, avec matrice pleine, calcul de l'indice 20 avec epsilon valant 0.0. Il enregistrera les résultats dans output.pr et output.prw.");
+
+        New_Line;
+        Put_Line ("Exemple 3");
+        Set_Col (5);
+        Put_Line
+           ("> ./pagerank -E 0.001 -K 20 -P -E 0.0001 -A 0.70 -C exemple3.txt");
+        New_Line;
+        Put_Line
+           ("Cet appel analyse le fichier exemple3.txt avec une valeur de alpha à 0, 70 avec des matrices creuses, et une précision de 0.0001, en s'arrêtant au pire sur le vecteur poids Pi_20. On constate que c'est la dernière occurrence d'une option qui l'emporte sur les précédentes. Il enregistrera les résultats dans output.pr et output.prw.");
+
+        New_Line;
+        Put_Line ("Exemple 4");
+        Set_Col (5);
+        Put_Line ("> ./pagerank -E 0.01 -K 30 -C -A 1 exemple4.txt");
+        New_Line;
+        Put_Line
+           ("Cet appel analyse le fichier exemple3.txt avec une valeur de alpha à 1 en utilisant la version creuse, un epsilon de 0.01 et un calcul de Pi_30 au pire (si la précision souhaitée n'est pas atteinte avant). Il enregistrera les résultats dans output.pr et output.prw.");
+
+        New_Line;
+        Put_Line ("Exemple 5");
+        Set_Col (5);
+        Put_Line
+           ("> ./pagerank -R exemple5 -K 10 -R exemple5-K10 exemple5.txt");
+        New_Line;
+        Put_Line
+           ("Dans les exemples précédents, le préfixe des fichiers résultats n'étaient pas précisés et le préfixe output était utilisé. Ici, les fichiers produits seront donc exemple5-K10.pr exemple5-K10.prw (seule la dernière valeur de -R est prise en compte).");
+
+        New_Line;
+        Put_Line ("Exemple 6");
+        Set_Col (5);
+        Put_Line ("> ./pagerank -K 500 -K -10 -A 2.5 -C exemple6.txt");
+        New_Line;
+        Put_Line
+           ("Le programme signalera une erreur sur la valeur qui suit l'option -K car elle doit être positive. On pourra s'arrêter à la première erreur ou signaler les erreurs suivantes. Ici la valeur qui suit -A doit être comprise entre 0 et 1.");
+        New_Line;
+
+    end Afficher_Doc;
+
+    package PR_Matrice is new Matrice (Float);
+    use PR_Matrice;
+
+    -- Options
+    A_Val : Float            := 0.85; -- valeur de alpha
+    K_Val : Integer          := 150; -- itération max
+    E_Val : Float            := 0.0; -- -- epsilon
+    C_Val : Boolean          := True; -- implémentation matrice pleine/creuse
+    R_Val : Unbounded_String := To_Unbounded_String ("output");
+
+    -- procédure qui récupère les options et stocke leurs valeurs
+    procedure Get_Args is
+        I : Integer := 1;
+    begin
+        while I < Argument_Count loop
+            if (Argument (I) (1) = '-') then
+                case Argument (I) (2) is
+                    when 'A' =>
+                        -- traitement de l'option A
+                        I     := I + 1;
+                        A_Val := Float'Value (Argument (I));
+                    when 'K' =>
+                        -- traitement de l'option K
+                        I     := I + 1;
+                        K_Val := Integer'Value (Argument (I));
+                    when 'E' =>
+                        -- traitement de l'option E
+                        I     := I + 1;
+                        E_Val := Float'Value (Argument (I));
+                    when 'C' =>
+                        -- traitement de l'option C
+                        C_Val := True;
+                    when 'P' =>
+                        -- traitement de l'option P
+                        C_Val := False;
+                    when 'R' =>
+                        I     := I + 1;
+                        R_Val := To_Unbounded_String (Argument (I));
+                    when others =>
+                        Afficher_Doc;
+                end case;
+            end if;
+            I := I + 1;
         end loop;
+
     end Get_Args;
 
     -- Nom du fichier est dernier des arguments
-    Nom_Fichier_Entree : constant Unbounded_String :=
-       Argument (Argument_Count);
-    Fichier            : File_Type;
+    Fichier     : File_Type;
+    Nom_Fichier : constant String := Argument (Argument_Count);
 
-    procedure Afficher_Usage is
-    begin
-        null; -- TODO
-    end Afficher_Usage;
+    Ligne : Unbounded_String;
+    N     : Integer;
+    Poids : T_Vecteur (1 .. N);
+    Dummy : Integer;
 
 begin
 
-    if Argument_Count < 1 then
-        Afficher_Usage;
-    else
+    Afficher_Doc;
 
-        Get_Args (Args);
+    Get_Args;
 
-        -- * Extraction des données du fichier .net
+    -- extraction de N : nombre de noeuds
+    Open (File => Fichier, Mode => Out_File, Name => Nom_Fichier);
+    Ligne := To_Unbounded_String (Get_Line (Fichier));
+    Close (Fichier);
+    Get (To_String (Ligne), N, Dummy);
 
-        Open (Fichier, Mode => In_File, Name => Nom_Fichier_Entree);
+    -- * Extraction des données du fichier .net
+
+    Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
+
+    if C_Val then
+
+        -- * Implémentation matrice creuse
 
         while not End_Of_File (Fichier) loop
-            null; -- TODO lire et récupérer les données de chaque ligne
+            null; -- TODO lire et récupérer les données de chaque ligne dans H creuse
         end loop;
 
         Close (Fichier);
 
-        -- * Calcul du PageRank
+        ----------------------------------------------------------
+        -- TODO Tout le tintouin et calcul du PageRank en creux --
+        -- retourner un T_Vecteur                               --
+        ----------------------------------------------------------
 
-        -------------------------------------------------
-        -- TODO Tout le tintouin et calcul du PageRank --
-        -------------------------------------------------
+        Poids := Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val);
+    else
 
-        Open (Fichier, Mode => Out_File, "Nom_Sortie.pr");
+        -- * implémentation matrice pleine
 
-        ------------------------------------------
-        -- TODO Écrire le classement des noeuds --
-        ------------------------------------------
-
-        Close (Fichier);
-
-        Open (Fichier, Mode => Out_File, "Nom_Sortie.prw");
-
-        ------------------------------------------
-        -- TODO Écrire le classement des noeuds --
-        ------------------------------------------
+        while not End_Of_File (Fichier) loop
+            null; -- TODO lire et récupérer les données de chaque ligne dans H pleine
+        end loop;
 
         Close (Fichier);
 
+        ----------------------------------------------------------
+        -- TODO Tout le tintouin et calcul du PageRank en plein --
+        -- retourner un T_Vecteur                               --
+        ----------------------------------------------------------
     end if;
+
+    Open (File => Fichier, Mode => Out_File, Name => To_String(R_val) & ".pr");
+
+    ------------------------------------------
+    -- TODO Écrire le classement des noeuds --
+    ------------------------------------------
+
+    Close (Fichier);
+
+    Open (File => Fichier, Mode => Out_File, Name => To_String(R_Val) & ".prw");
+
+    -----------------------------------------
+    -- TODO Écrire le classement des poids --
+    -----------------------------------------
+
+    Close (Fichier);
 
 end Main_Main;

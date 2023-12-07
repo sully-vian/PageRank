@@ -1,4 +1,5 @@
--- Défintion de structures de données vecteur et matrice pleins et les opérations utiles au calcul du PageRank
+-- Implémentation de structures de données vecteur et matrice pleins
+-- Implémentation de l'algorithme de PageRank
 
 generic
 
@@ -32,6 +33,23 @@ package Matrice is
     -- produit vecteur * matrice
     function "*" (V : in T_Vecteur; M : in T_Matrice) return T_Vecteur;
 
-private
+    -- * -------------------- OPÉRATIONS DU CALCUL DE PAGERANK --------------------
+
+    -- Calcule puis renvoie S
+    function Modif_1 (H : in T_Matrice) return T_Matrice;
+
+    -- Calcule puis Renvoie G
+    function Modif_2 (S : in T_Matrice; Alpha : in T_Reel) return T_Matrice;
+
+    -- Extrait les noms des sommets d'un arc entré en chaine de caractères
+    procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer);
+
+    -- Renvoie la matrice d'adjacence correspondant au fichier donné en entrée avec le nombre de noeuds du graphe
+    function Extraire
+       (Nom_Fichier : in String; N : in Integer) return T_Matrice;
+
+    function Calcul
+       (Nom_Fichier : in String; N, Max_Iter : in Integer;
+        Alpha, Eps  : in T_Reel) return T_Vecteur;
 
 end Matrice;
