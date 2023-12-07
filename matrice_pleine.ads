@@ -5,7 +5,7 @@ generic
 
     type T_Reel is digits <>;
 
-package Matrice is
+package Matrice_Pleine is
 
     -- * -------------------- DÉFINITION DES TYPES --------------------
 
@@ -52,4 +52,4 @@ package Matrice is
        (Nom_Fichier : in String; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur;
 
-end Matrice;
+end Matrice_Pleine;

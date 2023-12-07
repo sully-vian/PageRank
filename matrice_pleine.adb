@@ -2,7 +2,7 @@ with Ada.Text_IO;           use Ada.Text_IO;
 with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
-package body Matrice is
+package body Matrice_Pleine is
 
     -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
@@ -126,7 +126,6 @@ package body Matrice is
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
         Ligne := To_Unbounded_String (Get_Line (File => Fichier));
 
-
         while not End_Of_File (Fichier) loop
 
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
@@ -138,7 +137,7 @@ package body Matrice is
 
         Close (Fichier);
         return H;
-        
+
     end Extraire;
 
     -- Calcule le PageRank
@@ -176,4 +175,4 @@ package body Matrice is
 
     end Calcul;
 
-end Matrice;
+end Matrice_Pleine;
