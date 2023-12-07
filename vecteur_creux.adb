@@ -3,7 +3,7 @@ with Ada.Integer_Text_IO;         use Ada.Integer_Text_IO;
 with Ada.Float_Text_IO;           use Ada.Float_Text_IO;
 with Ada.Unchecked_Deallocation;
 
-package body Vecteurs_Creux is
+package body vecteur_creux is
 
 
 	procedure Free is
@@ -18,17 +18,17 @@ package body Vecteurs_Creux is
 
 	procedure Detruire (V: in out T_Vecteur_Creux) is
 	begin
-		Free(V);	-- TODO : à changer
+		Free(V);	
 	end Detruire;
 
 
 	function Est_Nul (V : in T_Vecteur_Creux) return Boolean is
 	begin
-		return(V = Null);	-- TODO : à changer
+		return(V = Null);	
 	end Est_Nul;
 
 
-	function Composante_Recursif (V : in T_Vecteur_Creux ; Indice : in Integer) return Float is
+	function Composante_Recursif (V : in T_Vecteur_Creux ; Indice : in Integer) return T_Reel is
 	begin
 
         if (Est_Nul(V)) then
@@ -48,15 +48,10 @@ package body Vecteurs_Creux is
 	end Composante_Recursif;
 
 
-	function Composante_Iteratif (V : in T_Vecteur_Creux ; Indice : in Integer) return Float is
-	begin
-		return 0.0;	-- TODO : à changer
-	end Composante_Iteratif;
-
 
 	procedure Modifier (V : in out T_Vecteur_Creux ;
 				       Indice : in Integer ;
-                     Valeur : in Float ) is
+                     Valeur : in T_Reel ) is
         N_cellule : T_Vecteur_Creux;
     begin
         if Est_Nul(V) then
@@ -159,4 +154,4 @@ package body Vecteurs_Creux is
 	end Nombre_Composantes_Non_Nulles;
 
 
-end Vecteurs_Creux;
+end vecteur_creux;

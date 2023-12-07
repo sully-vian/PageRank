@@ -3,7 +3,9 @@
 -- économiser l'espace de stockage et les temps de calculs, on ne conserve que
 -- les valeurs non nulles.
 
-package Vecteurs_Creux is
+
+
+package vecteur_creux is
 
 	type T_Cellule;
 
@@ -12,7 +14,7 @@ package Vecteurs_Creux is
 	type T_Cellule is
 		record
 			Indice : Integer;
-			Valeur : Float;
+			Valeur : T_Reel;
 			Suivant : T_Vecteur_Creux;
 			-- Invariant :
 			--   Indice >= 1;
@@ -91,4 +93,4 @@ package Vecteurs_Creux is
 
 	
 
-end Vecteurs_Creux;
+end vecteur_creux;
