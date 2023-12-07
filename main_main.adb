@@ -1,11 +1,18 @@
 with Ada.Text_IO;           use Ada.Text_IO;
-with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Command_Line;      use Ada.Command_Line;
+with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
+with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Matrice;
---  with Matrice_Creuse;        use Matrice_Creuse;
+with Matrice_Pleine;
+--  with Matrice_Creuse;
 
 procedure Main_Main is -- et pas Pied_Pied
+
+    package PR_Matrice_Pleine is new Matrice_Pleine (Float);
+    use PR_Matrice_Pleine;
+
+    --  package PR_Matrice_Creuse is new Matrice_Creuse (Float);
+    --  use PR_Matrice_Creuse;
 
     -- Affiche la documentation de la fonction
     procedure Afficher_Doc is
@@ -109,13 +116,10 @@ procedure Main_Main is -- et pas Pied_Pied
 
     end Afficher_Doc;
 
-    package PR_Matrice is new Matrice (Float);
-    use PR_Matrice;
-
     -- Options
     A_Val : Float            := 0.85; -- valeur de alpha
     K_Val : Integer          := 150; -- itération max
-    E_Val : Float            := 0.0; -- -- epsilon
+    E_Val : Float            := 0.0; -- epsilon
     C_Val : Boolean          := True; -- implémentation matrice pleine/creuse
     R_Val : Unbounded_String := To_Unbounded_String ("output");
 
@@ -127,22 +131,22 @@ procedure Main_Main is -- et pas Pied_Pied
             if (Argument (I) (1) = '-') then
                 case Argument (I) (2) is
                     when 'A' =>
-                        -- traitement de l'option A
+                        -- traitement de l'option A, lecture de la valeur (argument suivant)
                         I     := I + 1;
                         A_Val := Float'Value (Argument (I));
                     when 'K' =>
-                        -- traitement de l'option K
+                        -- traitement de l'option K, lecture de la valeur (argument suivant)
                         I     := I + 1;
                         K_Val := Integer'Value (Argument (I));
                     when 'E' =>
-                        -- traitement de l'option E
+                        -- traitement de l'option E, lecture de la valeur (argument suivant)
                         I     := I + 1;
                         E_Val := Float'Value (Argument (I));
                     when 'C' =>
                         -- traitement de l'option C
                         C_Val := True;
                     when 'P' =>
-                        -- traitement de l'option P
+                        -- traitement de l'option P, lecture de la valeur (argument suivant)
                         C_Val := False;
                     when 'R' =>
                         I     := I + 1;
@@ -156,18 +160,59 @@ procedure Main_Main is -- et pas Pied_Pied
 
     end Get_Args;
 
+    -- renvoie V trié par insertion par ordre décroissant
+    procedure Tri (V : in T_Vecteur; V_Trie : out T_Vecteur; Ind_Trie : out T_Vecteur_Ind) is
+        N      : constant Integer := V'Last;
+        V_Trie : T_Vecteur        := V;
+        Temp   : Float;
+        J      : Integer;
+    begin
+        for I in 2 .. N - 1 loop
+            Temp := V_Trie (I);
+            J    := I;
+            while J > 0 and then V_Trie (J - 1) > Temp loop
+                V_Trie (J) := V_Trie (J - 1);
+                J          := J - 1;
+            end loop;
+            V_Trie (J) := Temp;
+        end loop;
+        return V_Trie;
+    end Tri;
+
+    procedure Ecrire (V : in T_Vecteur; Nom_Fichier : String) is
+        N        : constant Integer := V'Last;
+        V_Trie   : T_Vecteur (1 .. N);
+        Ind_Trie : T_Vecteur_Ind (1 .. N);
+        Fichier  : File_Type;
+    begin
+
+        Tri(V, V_Trie, Ind_Trie);
+
+        -- Écriture des poids
+        Create (Fichier, Out_File, Nom_Fichier & ".prw");
+        for I in 1 .. N loop
+            Put (Fichier, V_Trie (I));
+        end loop;
+        Close (Fichier);
+
+        -- Écriture des rangs
+        Create (Fichier, Out_File, Nom_Fichier & ".pr");
+        for I in 1 .. N loop
+            Put (Fichier, V_Trie (I));
+        end loop;
+        Close (Fichier);
+
+    end Ecrire;
+
     -- Nom du fichier est dernier des arguments
     Fichier     : File_Type;
     Nom_Fichier : constant String := Argument (Argument_Count);
 
     Ligne : Unbounded_String;
     N     : Integer;
-    Poids : T_Vecteur (1 .. N);
     Dummy : Integer;
 
 begin
-
-    Afficher_Doc;
 
     Get_Args;
 
@@ -177,56 +222,21 @@ begin
     Close (Fichier);
     Get (To_String (Ligne), N, Dummy);
 
-    -- * Extraction des données du fichier .net
-
-    Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
-
     if C_Val then
+
+        -- * Implémentation matrice pleine
+
+        -- Calcule puis écrit le vecteur trié des poids
+        Ecrire
+           (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
+    else
 
         -- * Implémentation matrice creuse
 
-        while not End_Of_File (Fichier) loop
-            null; -- TODO lire et récupérer les données de chaque ligne dans H creuse
-        end loop;
+        -- Calcule puis écrit le vecteur trié des poids
+        Ecrire
+           (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
 
-        Close (Fichier);
-
-        ----------------------------------------------------------
-        -- TODO Tout le tintouin et calcul du PageRank en creux --
-        -- retourner un T_Vecteur                               --
-        ----------------------------------------------------------
-
-        Poids := Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val);
-    else
-
-        -- * implémentation matrice pleine
-
-        while not End_Of_File (Fichier) loop
-            null; -- TODO lire et récupérer les données de chaque ligne dans H pleine
-        end loop;
-
-        Close (Fichier);
-
-        ----------------------------------------------------------
-        -- TODO Tout le tintouin et calcul du PageRank en plein --
-        -- retourner un T_Vecteur                               --
-        ----------------------------------------------------------
     end if;
-
-    Open (File => Fichier, Mode => Out_File, Name => To_String(R_val) & ".pr");
-
-    ------------------------------------------
-    -- TODO Écrire le classement des noeuds --
-    ------------------------------------------
-
-    Close (Fichier);
-
-    Open (File => Fichier, Mode => Out_File, Name => To_String(R_Val) & ".prw");
-
-    -----------------------------------------
-    -- TODO Écrire le classement des poids --
-    -----------------------------------------
-
-    Close (Fichier);
 
 end Main_Main;
