@@ -27,11 +27,11 @@ package body Matrice_Pleine is
     -- * -------------------- OPÉRATIONS SUR LES MATRICES --------------------
 
     function "+" (A, B : in T_Matrice) return T_Matrice is
-        N : constant Integer := A'Last;
-        C : T_Matrice (1 .. N, 1 .. N);
+        N : constant Integer := A'Length;
+        C : T_Matrice (0 .. N - 1, 0 .. N - 1);
     begin
-        for I in 1 .. N loop
-            for J in 1 .. N loop
+        for I in 0 .. N - 1 loop
+            for J in 0 .. N - 1 loop
                 C (I, J) := A (I, J) + B (I, J);
             end loop;
         end loop;
@@ -39,11 +39,11 @@ package body Matrice_Pleine is
     end "+";
 
     function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice is
-        N : constant Integer := A'Last;
-        C : T_Matrice (1 .. N, 1 .. N);
+        N : constant Integer := A'Length;
+        C : T_Matrice (0 .. N - 1, 0 .. N - 1);
     begin
-        for I in 1 .. N loop
-            for J in 1 .. N loop
+        for I in 0 .. N - 1 loop
+            for J in 0 .. N - 1 loop
                 C (I, J) := A (I, J) * x;
             end loop;
         end loop;
@@ -69,24 +69,24 @@ package body Matrice_Pleine is
     -- * -------------------- OPÉRATIONS DU CALCUL DE PAGERANK --------------------
 
     function Modif_1 (H : in T_Matrice) return T_Matrice is
-        N : constant Integer := H'Last;
+        N : constant Integer := H'Length;
         S : T_Matrice        := H;
         J : Integer;
 
     begin
-        for I in 1 .. N loop
+        for I in 0 .. N - 1 loop
             -- Vérification de la nullité de la ligne
-            J := 1;
-            while J <= N loop
+            J := 0;
+            while J < N loop
                 if (H (I, J) = 0.0) then
                     J := J + 1;
                 else
-                    J := N + 2;
+                    J := N + 1;
                 end if;
             end loop;
 
-            if (J = N + 2) then -- Si la ligne est nulle,
-                for J in 1 .. N loop -- on la remplace
+            if (J = N + 1) then -- Si la ligne est nulle,
+                for J in 0 .. N - 1 loop -- on la remplace
                     S (I, J) := 1.0 / T_Reel (N);
                 end loop;
             end if;
@@ -95,9 +95,9 @@ package body Matrice_Pleine is
     end Modif_1;
 
     function Modif_2 (S : in T_Matrice; Alpha : in T_Reel) return T_Matrice is
-        N : constant Integer   := S'Last;
-        E : constant T_Matrice := (1 .. N => (1 .. N => 1.0));
-        G : T_Matrice (1 .. N, 1 .. N);
+        N : constant Integer   := S'Length;
+        E : constant T_Matrice := (0 .. N - 1 => (0 .. N - 1 => 1.0));
+        G : T_Matrice (0 .. N - 1, 0 .. N - 1);
     begin
 
         -- Calcul de G
@@ -117,10 +117,11 @@ package body Matrice_Pleine is
     function Extraire
        (Nom_Fichier : in String; N : in Integer) return T_Matrice
     is
-        Fichier : File_Type;
-        Ligne   : Unbounded_String;
-        H       : T_Matrice := (1 .. N => (1 .. N => 0.0));
-        S1, S2  : Integer;
+        Fichier   : File_Type;
+        Ligne     : Unbounded_String;
+        H         : T_Matrice := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+        Par_Ligne : T_Vecteur := (0 .. N - 1 => 0.0);
+        S1, S2    : Integer;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
@@ -131,7 +132,16 @@ package body Matrice_Pleine is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
-            H (S1, S2) := 1.0;
+            Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
+            H (S1, S2)     := 1.0;
+
+            for I in 0 .. N - 1 loop
+                if (Par_Ligne (I) /= 0.0) then
+                    for J in 0 .. N - 1 loop
+                        H (I, J) := H (I, J) / Par_Ligne (I);
+                    end loop;
+                end if;
+            end loop;
 
         end loop;
 
@@ -147,8 +157,8 @@ package body Matrice_Pleine is
     is
         Exit_Flag : Integer := 0;
         Iter      : Integer := 0;
-        H, S, G   : T_Matrice (1 .. N, 1 .. N);
-        Pi, Temp  : T_Vecteur (1 .. N);
+        H, S, G   : T_Matrice (0 .. N - 1, 0 .. N - 1);
+        Pi, Temp  : T_Vecteur (0 .. N - 1);
     begin
 
         -- obtention de G
