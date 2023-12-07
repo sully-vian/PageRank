@@ -1,4 +1,5 @@
 with Ada.Text_IO;           use Ada.Text_IO;
+with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
 with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -59,7 +60,7 @@ package body Matrice_Pleine is
         for I in V'Range loop
             S := 0.0;
             for J in V'Range loop
-                S := S + V (J) + M (I, J);
+                S := S + V (J) + M (J, I);
             end loop;
             U (I) := S;
         end loop;
@@ -162,23 +163,48 @@ package body Matrice_Pleine is
     begin
 
         -- obtention de G
-        H  := Extraire (Nom_Fichier, N);
+        H := Extraire (Nom_Fichier, N);
+        for I in H'Range (1) loop
+            for J in H'Range (2) loop
+                Put (Float'Image (Float (H (I, J))));
+                Put (" | ");
+            end loop;
+            New_Line;
+        end loop;
         S  := Modif_1 (H);
         G  := Modif_2 (S, Alpha);
         Pi := (others => 1.0 / T_Reel (N));
 
+        for I in Pi'Range loop
+            Put (Float'Image (Float (Pi (I))));
+            Put (" | ");
+        end loop;
+        New_Line;
+
         -- Calculs successifs des poids
-        while Exit_Flag = 0 loop
+        while (Exit_Flag = 0) loop
             Temp := Pi;
             Pi   := Pi * G;
             Iter := Iter + 1;
 
             -- Vérifier les cas d'arret
-            if Iter > Max_Iter then
+            if (Iter >= Max_Iter) then
                 Exit_Flag := 1;
-            elsif Norme (Pi - Temp) < Eps then
+            elsif (Norme (Pi - Temp) < Eps) then
                 Exit_Flag := 2;
             end if;
+            Put (Iter);
+            Put (" --> ");
+            for I in Pi'Range loop
+                Put (Float'Image (Float (Pi (I))));
+                Put (" | ");
+            end loop;
+            New_Line;
+        end loop;
+
+        for I in Pi'Range loop
+            Put (Float'Image (Float (Pi (I))));
+            Put ("|");
         end loop;
 
         return Pi;

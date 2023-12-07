@@ -190,7 +190,10 @@ procedure Main_Main is -- et pas Pied_Pied
     end Tri_Insertion;
 
     -- Ecrit V trié et les indices associés dans deux fichiers texte
-    procedure Ecrire (V : in T_Vecteur; Nom_Fichier : String) is
+    procedure Ecrire
+       (V : in T_Vecteur; Nom_Fichier : String; Alpha : in Float;
+        K : in Integer)
+    is
         N        : constant Integer := V'Length;
         V_Trie   : T_Vecteur        := V;
         Ind_Trie : T_Vecteur_Ind (0 .. N - 1);
@@ -200,20 +203,26 @@ procedure Main_Main is -- et pas Pied_Pied
         -- Tri des poids par ordre décroissant et N° de noeuds associés
         Tri_Insertion (V_Trie, Ind_Trie);
 
-        -- Écriture des poids triés
-        Create (Fichier, Out_File, Nom_Fichier & ".prw");
-        for I in 0 .. N - 1 loop
-            Put (Fichier, V_Trie (I));
-            Put_Line (Fichier, "");
-        end loop;
-        Close (Fichier);
-
         -- Écriture des N° de noeuds
         Create (Fichier, Out_File, Nom_Fichier & ".pr");
         for I in 0 .. N - 1 loop
             Put (Fichier, Ind_Trie (I));
             Put_Line (Fichier, "");
         end loop;
+
+        -- Écriture des poids triés
+        Create (Fichier, Out_File, Nom_Fichier & ".prw");
+        Put (Fichier, N);
+        Put (Fichier, " ");
+        Put (Fichier, Alpha);
+        Put (Fichier, " ");
+        Put (Fichier, K);
+        Put_Line (Fichier, "");
+        for I in 0 .. N - 1 loop
+            Put (Fichier, V_Trie (I));
+            Put_Line (Fichier, "");
+        end loop;
+        Close (Fichier);
         Close (Fichier);
 
     end Ecrire;
@@ -238,18 +247,19 @@ begin
 
     -- if C_Val then
 
-        -- * Implémentation matrice pleine
+    -- * Implémentation matrice pleine
 
-        -- Calcule puis écrit le vecteur trié des poids
-        Ecrire
-           (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
+    -- Calcule puis écrit le vecteur trié des poids
+    Ecrire
+       (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val), A_Val,
+        10);
     -- else
 
-        -- * Implémentation matrice creuse
+    -- * Implémentation matrice creuse
 
-        -- Calcule puis écrit le vecteur trié des poids
-        --Ecrire
-        --   (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
+    -- Calcule puis écrit le vecteur trié des poids
+    --Ecrire
+    --   (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
 
     -- end if;
 
