@@ -60,7 +60,7 @@ package body Matrice_Pleine is
         for I in V'Range loop
             S := 0.0;
             for J in V'Range loop
-                S := S + V (J) + M (J, I);
+                S := S + V (J) * M (J, I);
             end loop;
             U (I) := S;
         end loop;
@@ -86,7 +86,7 @@ package body Matrice_Pleine is
                 end if;
             end loop;
 
-            if (J = N + 1) then -- Si la ligne est nulle,
+            if (J = N) then -- Si la ligne est nulle,
                 for J in 0 .. N - 1 loop -- on la remplace
                     S (I, J) := 1.0 / T_Reel (N);
                 end loop;
@@ -136,17 +136,17 @@ package body Matrice_Pleine is
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
             H (S1, S2)     := 1.0;
 
-            for I in 0 .. N - 1 loop
-                if (Par_Ligne (I) /= 0.0) then
-                    for J in 0 .. N - 1 loop
-                        H (I, J) := H (I, J) / Par_Ligne (I);
-                    end loop;
-                end if;
-            end loop;
+        end loop;
+        Close (Fichier);
 
+        for I in 0 .. N - 1 loop
+            if (Par_Ligne (I) /= 0.0) then
+                for J in 0 .. N - 1 loop
+                    H (I, J) := H (I, J) / Par_Ligne (I);
+                end loop;
+            end if;
         end loop;
 
-        Close (Fichier);
         return H;
 
     end Extraire;
@@ -162,24 +162,13 @@ package body Matrice_Pleine is
         Pi, Temp  : T_Vecteur (0 .. N - 1);
     begin
 
-        -- obtention de G
+        -- Calcul de G
         H := Extraire (Nom_Fichier, N);
-        for I in H'Range (1) loop
-            for J in H'Range (2) loop
-                Put (Float'Image (Float (H (I, J))));
-                Put (" | ");
-            end loop;
-            New_Line;
-        end loop;
-        S  := Modif_1 (H);
-        G  := Modif_2 (S, Alpha);
-        Pi := (others => 1.0 / T_Reel (N));
+        S := Modif_1 (H);
+        G := Modif_2 (S, Alpha);
 
-        for I in Pi'Range loop
-            Put (Float'Image (Float (Pi (I))));
-            Put (" | ");
-        end loop;
-        New_Line;
+        -- Initialisation de Pi
+        Pi := (others => 1.0 / T_Reel (N));
 
         -- Calculs successifs des poids
         while (Exit_Flag = 0) loop
@@ -193,18 +182,7 @@ package body Matrice_Pleine is
             elsif (Norme (Pi - Temp) < Eps) then
                 Exit_Flag := 2;
             end if;
-            Put (Iter);
-            Put (" --> ");
-            for I in Pi'Range loop
-                Put (Float'Image (Float (Pi (I))));
-                Put (" | ");
-            end loop;
-            New_Line;
-        end loop;
 
-        for I in Pi'Range loop
-            Put (Float'Image (Float (Pi (I))));
-            Put ("|");
         end loop;
 
         return Pi;
