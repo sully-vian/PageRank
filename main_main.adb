@@ -3,8 +3,8 @@ with Ada.Command_Line;      use Ada.Command_Line;
 with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
 with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Matrice_Pleine;
---  with Matrice_Creuse;
+--with Matrice_Pleine;
+with Matrice_Creuse; 
 
 procedure Main_Main is -- et pas Pied_Pied
 
@@ -110,8 +110,11 @@ procedure Main_Main is -- et pas Pied_Pied
 
     end Afficher_Doc;
 
-    package PR_Matrice_Pleine is new Matrice_Pleine (Float);
-    use PR_Matrice_Pleine;
+    --package PR_Matrice_Pleine is new Matrice_Pleine (Float);
+    --use PR_Matrice_Pleine;
+
+    package PR_Matrice_Creuse is new Matrice_Creuse (Float);
+    use PR_Matrice_Creuse;
 
     --  package PR_Matrice_Creuse is new Matrice_Creuse (Float);
     --  use PR_Matrice_Creuse;
@@ -251,7 +254,7 @@ begin
 
     -- Calcule puis écrit le vecteur trié des poids
     Ecrire
-       (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val), A_Val,
+       (Calcul_creux (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val), A_Val,
         10);
     -- else
 

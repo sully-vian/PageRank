@@ -1,6 +1,7 @@
-with Ada.Text_IO;                 use Ada.Text_IO;
-with Ada.Integer_Text_IO;         use Ada.Integer_Text_IO;
-with Ada.Float_Text_IO;           use Ada.Float_Text_IO;
+with Ada.Text_IO;           use Ada.Text_IO;
+with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
+with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 
 package body matrice_creuse is
@@ -50,33 +51,43 @@ package body matrice_creuse is
 
 
 
-	procedure Modifier (V : in out T_Vecteur_Creux ;
-				       Indice : in Integer ;
-                     Valeur : in T_Reel ) is
+	procedure Modifier (V : in out T_Vecteur_Creux ; Indice : in Integer ; Valeur : in T_Reel ) is
         N_cellule : T_Vecteur_Creux;
-    begin
-        if Est_Nul(V) then
+
+        function creation_cellule return T_Vecteur_Creux is
+            N_cellule : T_Vecteur_Creux;
+        begin 
             N_cellule := new T_Cellule;
             N_cellule.Indice := Indice;
             N_cellule.Valeur := Valeur;
             N_cellule.Suivant := Null;
+            return(N_cellule);
+        end creation_cellule; 
+
+    begin
+
+        
+
+        if Est_Nul(V) then
+            N_cellule := creation_cellule;
             V := N_cellule;
 
-        elsif V.all.Suivant.Indice = V.all.Indice then
-            V.Suivant.Valeur := Valeur;
+        elsif V.Indice = Indice then
+            V.Valeur := Valeur;
 
-        elsif V.Suivant.Indice < V.Indice then
-            N_cellule := new T_Cellule;
-            N_cellule.Indice := Indice;
-            N_cellule.Valeur := Valeur;
+        elsif Est_Nul(V.Suivant) then
+            N_cellule := creation_cellule;
+            V.Suivant := N_cellule;
+        
+        elsif V.Suivant.Indice > Indice and V.Indice < Indice then
+            N_cellule := creation_cellule;
             N_cellule.Suivant := V.Suivant;
             V.Suivant := N_cellule;
 
         else
-            Modifier(V.suivant, Indice, Valeur);
+            Modifier(V.Suivant, Indice, Valeur);
 
-        end if;
-
+        end if;   
 
 	end Modifier;
 
@@ -155,7 +166,7 @@ package body matrice_creuse is
                 if Est_Nul(Courant) then
                     Vide := True;
                 end if;
-            exit when Vide; 
+            exit when Vide;
             end loop;
         end loop;
     end affine_creux;
@@ -205,11 +216,11 @@ package body matrice_creuse is
     end Extraire_Arc;
 
     function Extraire
-       (Nom_Fichier : in String; N : in Integer) return T_Matrice
+       (Nom_Fichier : in String; N : in Integer) return T_Matrice_Creuse
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-        H       : T_Matrice := (1 .. N => (1 .. N => 0.0));
+        H       : T_Matrice_Creuse (1..N);
         S1, S2  : Integer;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);

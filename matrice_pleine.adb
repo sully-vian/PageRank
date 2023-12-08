@@ -120,7 +120,7 @@ package body Matrice_Pleine is
     is
         Fichier   : File_Type;
         Ligne     : Unbounded_String;
-        H         : T_Matrice := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+        H         : T_Matrice := (0 .. (N - 1));
         Par_Ligne : T_Vecteur := (0 .. N - 1 => 0.0);
         S1, S2    : Integer;
     begin
@@ -134,12 +134,12 @@ package body Matrice_Pleine is
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
-            H (S1, S2)     := 1.0;
+            Modifier(H(J), I, 1.0);
 
             for I in 0 .. N - 1 loop
                 if (Par_Ligne (I) /= 0.0) then
                     for J in 0 .. N - 1 loop
-                        H (I, J) := H (I, J) / Par_Ligne (I);
+                        Modifier(H(J), I, 1.0 / T_Reel(Par_Ligne (I)));
                     end loop;
                 end if;
             end loop;

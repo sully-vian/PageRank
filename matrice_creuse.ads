@@ -1,5 +1,4 @@
 
-
 generic
         type T_Reel is digits <>;
 
@@ -68,6 +67,12 @@ package Matrice_Creuse is
 
     function calcul_pikplus1_creux(G : T_Matrice_Creuse; pik : T_Vecteur; Alpha : T_Reel; N : Integer) return T_Vecteur;
 
-    
+	procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer);
+
+	function Extraire (Nom_Fichier : in String; N : in Integer) return T_Matrice_Creuse;
+	
+    function Calcul_creux (Nom_Fichier : in String; N, Max_Iter : in Integer; Alpha, Eps  : in T_Reel) return T_Vecteur;
+
+
 end Matrice_Creuse;
 
