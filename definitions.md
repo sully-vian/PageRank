@@ -4,8 +4,8 @@
 
 - $N\in\mathbb{N}$ : nombre de pages à Classer
 - $|P_i|\in\mathbb{N}$ : nombre d'hyperliens de la page $P_i$
-  - Exemple : $P_j\in P_i^{IN} \Leftrightarrow "P_j\text{ référence } P_i"$
 - $P_i^{IN}$ : ensemble des pages référençant la page $P_i$
+  - Exemple : $P_j\in P_i^{IN} \Leftrightarrow "P_j\text{ référence } P_i"$
 
 ## Poids d'une page
 

@@ -1,6 +1,5 @@
 with Ada.Text_IO;           use Ada.Text_IO;
 with Ada.Command_Line;      use Ada.Command_Line;
-with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
 with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 --with Matrice_Pleine;
@@ -110,22 +109,19 @@ procedure Main_Main is -- et pas Pied_Pied
 
     end Afficher_Doc;
 
-    --package PR_Matrice_Pleine is new Matrice_Pleine (Float);
-    --use PR_Matrice_Pleine;
+    package PR_Matrice_Pleine is new Matrice_Pleine (Float);
+    use PR_Matrice_Pleine;
 
-    package PR_Matrice_Creuse is new Matrice_Creuse (Float);
-    use PR_Matrice_Creuse;
-
-    --  package PR_Matrice_Creuse is new Matrice_Creuse (Float);
+    --  package PR_Matrice_Creuse is new Matrice_Creuse (T_Reel);
     --  use PR_Matrice_Creuse;
 
     -- Structure de donnée stockant les indices des pages
     type T_Vecteur_Ind is array (Integer range <>) of Integer;
 
     -- Options
-    A_Val : Float            := 0.85; -- valeur de alpha
+    A_Val : T_Reel           := 0.85; -- valeur de alpha
     K_Val : Integer          := 150; -- itération max
-    E_Val : Float            := 0.0; -- epsilon
+    E_Val : T_Reel           := 0.0; -- epsilon
     C_Val : Boolean          := True; -- implémentation matrice pleine/creuse
     R_Val : Unbounded_String := To_Unbounded_String ("output");
 
@@ -139,7 +135,7 @@ procedure Main_Main is -- et pas Pied_Pied
                     when 'A' =>
                         -- traitement de l'option A, lecture de la valeur (argument suivant)
                         I     := I + 1;
-                        A_Val := Float'Value (Argument (I));
+                        A_Val := T_Reel'Value (Argument (I));
                     when 'K' =>
                         -- traitement de l'option K, lecture de la valeur (argument suivant)
                         I     := I + 1;
@@ -147,7 +143,7 @@ procedure Main_Main is -- et pas Pied_Pied
                     when 'E' =>
                         -- traitement de l'option E, lecture de la valeur (argument suivant)
                         I     := I + 1;
-                        E_Val := Float'Value (Argument (I));
+                        E_Val := T_Reel'Value (Argument (I));
                     when 'C' =>
                         -- traitement de l'option C
                         C_Val := True;
@@ -170,14 +166,20 @@ procedure Main_Main is -- et pas Pied_Pied
     procedure Tri_Insertion
        (V_Trie : in out T_Vecteur; Ind_Trie : out T_Vecteur_Ind)
     is
-        N       : constant Integer := V_Trie'Length;
-        Ind_Max : Integer;
-        Temp    : Float;
+        N                 : constant Integer := V_Trie'Length;
+        Ind_Max, Temp_Ind : Integer;
+        Temp              : T_Reel;
     begin
+
+        -- Initialisation du vecteur des indices de pages
+        for I in 0 .. N - 1 loop
+            Ind_Trie (I) := I;
+        end loop;
+
         for I in 0 .. N - 1 loop
             -- Recherche de l'indice du max dans V_Trie (I .. N)
             Ind_Max := I;
-            for J in 0 .. N - 1 loop
+            for J in I .. N - 1 loop
                 if V_Trie (J) > V_Trie (Ind_Max) then
                     Ind_Max := J;
                 end if;
@@ -187,46 +189,46 @@ procedure Main_Main is -- et pas Pied_Pied
             V_Trie (I)         := V_Trie (Ind_Max);
             V_Trie (Ind_Max)   := Temp;
             -- Mise à jour du tableau des indices de pages
-            Ind_Trie (I)       := Ind_Max;
-            Ind_Trie (Ind_Max) := I;
+            Temp_Ind           := Ind_Trie (I);
+            Ind_Trie (I)       := Ind_Trie (Ind_Max);
+            Ind_Trie (Ind_Max) := Temp_Ind;
         end loop;
     end Tri_Insertion;
 
     -- Ecrit V trié et les indices associés dans deux fichiers texte
     procedure Ecrire
-       (V : in T_Vecteur; Nom_Fichier : String; Alpha : in Float;
+       (V : in T_Vecteur; Nom_Fichier : String; Alpha : in T_Reel;
         K : in Integer)
     is
-        N        : constant Integer := V'Length;
-        V_Trie   : T_Vecteur        := V;
-        Ind_Trie : T_Vecteur_Ind (0 .. N - 1);
-        Fichier  : File_Type;
+        N                           : constant Integer := V'Length;
+        V_Trie                      : T_Vecteur        := V;
+        Ind_Trie                    : T_Vecteur_Ind (0 .. N - 1);
+        Fichier_Poids, Fichier_Rang : File_Type;
     begin
 
         -- Tri des poids par ordre décroissant et N° de noeuds associés
         Tri_Insertion (V_Trie, Ind_Trie);
 
         -- Écriture des N° de noeuds
-        Create (Fichier, Out_File, Nom_Fichier & ".pr");
+        Create (Fichier_Rang, Out_File, Nom_Fichier & ".pr");
         for I in 0 .. N - 1 loop
-            Put (Fichier, Ind_Trie (I));
-            Put_Line (Fichier, "");
+            Put (Fichier_Rang, Ind_Trie (I), Width => 0);
+            New_Line (Fichier_Rang);
         end loop;
+        Close (Fichier_Rang);
 
         -- Écriture des poids triés
-        Create (Fichier, Out_File, Nom_Fichier & ".prw");
-        Put (Fichier, N);
-        Put (Fichier, " ");
-        Put (Fichier, Alpha);
-        Put (Fichier, " ");
-        Put (Fichier, K);
-        Put_Line (Fichier, "");
+        Create (Fichier_Poids, Out_File, Nom_Fichier & ".prw");
+        Put (Fichier_Poids, N, Width => 0);
+        Put (Fichier_Poids, " ");
+        Put (Fichier_Poids, Alpha, Fore => 1, Exp => 0);
+        Put (Fichier_Poids, " ");
+        Put (Fichier_Poids, K, Width => 0);
         for I in 0 .. N - 1 loop
-            Put (Fichier, V_Trie (I));
-            Put_Line (Fichier, "");
+            New_Line (Fichier_Poids);
+            Put (Fichier_Poids, V_Trie (I), Fore => 1, Exp => 0);
         end loop;
-        Close (Fichier);
-        Close (Fichier);
+        Close (Fichier_Poids);
 
     end Ecrire;
 
@@ -248,13 +250,24 @@ begin
     Close (Fichier);
     Get (To_String (Ligne), N, Dummy);
 
-    -- if C_Val then
+    if C_Val then
 
-    -- * Implémentation matrice pleine
+        -- * Implémentation matrice creuse
+
+        -- Calcule puis écrit le vecteur trié des poids
+        --  Ecrire
+        --     (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val),
+        --      To_String (R_Val));
+
+        null;
+
+    else
+
+        -- * Implémentation matrice pleine
 
     -- Calcule puis écrit le vecteur trié des poids
     Ecrire
-       (Calcul_creux (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val), A_Val,
+       (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val), A_Val,
         10);
     -- else
 
@@ -264,6 +277,6 @@ begin
     --Ecrire
     --   (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
 
-    -- end if;
+    end if;
 
 end Main_Main;
