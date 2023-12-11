@@ -1,9 +1,11 @@
-with Ada.Text_IO;           use Ada.Text_IO;
-with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
-with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
+with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 package body Matrice_Pleine is
+
+    -- Instanciation de Text_IO pour lire des entiers
+    package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
+    use Int_IO;
 
     -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
@@ -120,7 +122,7 @@ package body Matrice_Pleine is
     is
         Fichier   : File_Type;
         Ligne     : Unbounded_String;
-        H         : T_Matrice := (0 .. (N - 1));
+        H         : T_Matrice := (0 .. N - 1 => (0 .. (N - 1) => 0.0));
         Par_Ligne : T_Vecteur := (0 .. N - 1 => 0.0);
         S1, S2    : Integer;
     begin
@@ -134,7 +136,7 @@ package body Matrice_Pleine is
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
-            Modifier(H(J), I, 1.0);
+            H (S1, S2)     := 1.0;
 
             for I in 0 .. N - 1 loop
                 if (Par_Ligne (I) /= 0.0) then
@@ -143,6 +145,8 @@ package body Matrice_Pleine is
                     end loop;
                 end if;
             end loop;
+
+        end loop;
 
         return H;
 

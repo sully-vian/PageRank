@@ -1,10 +1,12 @@
 with Ada.Text_IO;           use Ada.Text_IO;
-with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
-with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 
 package body matrice_creuse is
+
+   -- Instanciation de Text_IO pour lire des entiers
+   package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
+   use Int_IO;
 
 ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is

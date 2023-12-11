@@ -2,8 +2,8 @@ with Ada.Text_IO;           use Ada.Text_IO;
 with Ada.Command_Line;      use Ada.Command_Line;
 with Ada.Integer_Text_IO;   use Ada.Integer_Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
---with Matrice_Pleine;
-with Matrice_Creuse; 
+with Matrice_Pleine;
+with Matrice_Creuse;
 
 procedure Main_Main is -- et pas Pied_Pied
 
@@ -109,11 +109,23 @@ procedure Main_Main is -- et pas Pied_Pied
 
     end Afficher_Doc;
 
+    PRECISION : constant Integer := 8;
+
+    type T_Double is digits PRECISION;
+
+    subtype T_Reel is T_Double;
+
+    package Reel_IO is new Ada.Text_IO.Float_IO (T_Reel);
+    use Reel_IO;
+
+    package Integer_IO is new Ada.Text_IO.Integer_IO (Integer);
+    use Integer_IO;
+
     package PR_Matrice_Pleine is new Matrice_Pleine (Float);
     use PR_Matrice_Pleine;
 
-    --  package PR_Matrice_Creuse is new Matrice_Creuse (T_Reel);
-    --  use PR_Matrice_Creuse;
+    package PR_Matrice_Creuse is new Matrice_Creuse (T_Reel);
+    use PR_Matrice_Creuse;
 
     -- Structure de donnée stockant les indices des pages
     type T_Vecteur_Ind is array (Integer range <>) of Integer;
@@ -265,17 +277,17 @@ begin
 
         -- * Implémentation matrice pleine
 
-    -- Calcule puis écrit le vecteur trié des poids
-    Ecrire
-       (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val), A_Val,
-        10);
-    -- else
+        -- Calcule puis écrit le vecteur trié des poids
+        Ecrire
+           (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val),
+            A_Val, 10);
+        -- else
 
-    -- * Implémentation matrice creuse
+        -- * Implémentation matrice creuse
 
-    -- Calcule puis écrit le vecteur trié des poids
-    --Ecrire
-    --   (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
+        -- Calcule puis écrit le vecteur trié des poids
+        --Ecrire
+        --   (Calcul (Nom_Fichier, N, K_Val, A_Val, E_Val), To_String (R_Val));
 
     end if;
 
