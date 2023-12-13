@@ -1,4 +1,4 @@
-with Ada.Text_IO; use Ada.Text_IO;
+with Ada.Text_IO;           use Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 package body Matrice_Pleine is
@@ -126,7 +126,9 @@ package body Matrice_Pleine is
         Par_Ligne : T_Vecteur := (0 .. N - 1 => 0.0);
         S1, S2    : Integer;
     begin
+
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
+
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
         Ligne := To_Unbounded_String (Get_Line (File => Fichier));
 
@@ -138,14 +140,18 @@ package body Matrice_Pleine is
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
             H (S1, S2)     := 1.0;
 
-            for I in 0 .. N - 1 loop
-                if (Par_Ligne (I) /= 0.0) then
-                    for J in 0 .. N - 1 loop
-                        H (I, J) := H (I, J) / Par_Ligne (I);
-                    end loop;
-                end if;
-            end loop;
+        end loop;
 
+        Close (Fichier);
+
+        -- Remplacement des arcs par leur poids normalisé
+        -- on obtent une matrice (presque) stochastique
+        for I in 0 .. N - 1 loop
+            if (Par_Ligne (I) /= 0.0) then
+                for J in 0 .. N - 1 loop
+                    H (I, J) := H (I, J) / Par_Ligne (I);
+                end loop;
+            end if;
         end loop;
 
         return H;

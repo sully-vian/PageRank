@@ -242,7 +242,7 @@ package body matrice_creuse is
 
     end Extraire;
 
-    function Calcul_creux
+    function Calcul
        (Nom_Fichier : in String; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur
     is
@@ -273,6 +273,6 @@ package body matrice_creuse is
 
         return Pi;
 
-    end Calcul_creux;
+    end Calcul;
 
 end matrice_creuse;
