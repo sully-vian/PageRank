@@ -16,7 +16,7 @@ package body Matrice_Pleine is
             S := S + V (I) * V (I);
         end loop;
         return S;
-    end Norme;
+    end Norme2;
 
     function "-" (V1, V2 : in T_Vecteur) return T_Vecteur is
         V3 : T_Vecteur (V1'Range);
