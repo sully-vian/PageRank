@@ -9,7 +9,7 @@ package body Matrice_Pleine is
 
     -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
-    function Norme (V : in T_Vecteur) return T_Reel is
+    function Norme2 (V : in T_Vecteur) return T_Reel is
         S : T_Reel := 0.0;
     begin
         for I in V'Range loop
@@ -186,7 +186,7 @@ package body Matrice_Pleine is
             -- Vérifier les cas d'arret
             if (Iter >= Max_Iter) then
                 Exit_Flag := 1;
-            elsif (Norme (Pi - Temp) < Eps) then
+            elsif (Norme2 (Pi - Temp) < Eps**2) then
                 Exit_Flag := 2;
             end if;
 
