@@ -120,11 +120,33 @@ procedure Test_Pleine is
 
 begin
 
+    Put_Line ("----------| Test Matrice_Pleine |----------");
+
+    New_Line;
     Test_Norme2;
+    Put_Line ("Test_Norme2 : OK");
+
+    New_Line;
     Test_Soustraction_Vecteur;
+    Put_Line ("Test_Soustraction_Vecteur : OK");
+
+    New_Line;
     Test_Addition_Matrice;
+    Put_Line ("Test_Addition_Matrice : OK");
+
+    New_Line;
     Test_Multiplication_Scalaire_Matrice;
+    Put_Line ("Test_Multiplication_Scalaire_Matrice : OK");
+
+    New_Line;
     Test_Multiplication_Vecteur_Matrice;
+    Put_Line ("Test_Multiplication_Vecteur_Matrice : OK");
+
+    New_Line;
     Test_Extraire_Arc;
+    Put_Line ("Test_Extraire_Arc : OK");
+
+    New_Line;
+    Put_Line ("----------| Fin Test Matrice_Pleine |----------");
 
 end Test_Pleine;
