@@ -119,14 +119,14 @@ package body matrice_creuse is
        (V : T_Vecteur; M : T_Matrice_Creuse; alpha : T_Reel; N : Integer)
         return T_Vecteur
     is
-        U       : T_Vecteur (1 .. N);
+        U       : T_Vecteur (0 .. N-1);
         S       : T_Reel;
         J       : Integer;
         J_pred  : Integer;
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
     begin
-        for I in 1 .. N loop
+        for I in 0 .. N-1 loop
             S       := 0.0;
             Courant := M (I);
             Vide    := False;
@@ -160,7 +160,7 @@ package body matrice_creuse is
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
     begin
-        for I in 1 .. N loop
+        for I in 0 .. N-1 loop
             Courant := A (I);
             loop
                 Courant.Valeur := x + b * Courant.Valeur;
@@ -178,16 +178,16 @@ package body matrice_creuse is
     is
         Vide : Boolean;
     begin
-        for I in 1 .. N loop
+        for I in 0 .. N-1 loop
             Vide := True;
-            for J in 1 .. N loop
+            for J in 0 .. N-1 loop
                 if Composante_Recursif (H (J), I) /= 0.0 then
                     Vide := False;
                 end if;
             end loop;
 
             if Vide then
-                for J in 1 .. N loop
+                for J in 0 .. N-1 loop
                     Modifier (H (I), J, (1.0 / T_Reel (N)));
                 end loop;
             end if;
@@ -200,7 +200,7 @@ package body matrice_creuse is
        (G : T_Matrice_Creuse; pik : T_Vecteur; Alpha : T_Reel; N : Integer)
         return T_Vecteur
     is
-        pikplus1 : T_Vecteur (1 .. N);
+        pikplus1 : T_Vecteur (0 .. N-1);
     begin
         pikplus1 := produit (pik, G, Alpha, N);
         return (pikplus1);
@@ -219,7 +219,7 @@ package body matrice_creuse is
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-        H       : T_Matrice_Creuse (1 .. N);
+        H       : T_Matrice_Creuse (0 .. N-1);
         S1, S2  : Integer;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
@@ -248,8 +248,8 @@ package body matrice_creuse is
     is
         Exit_Flag : Integer := 0;
         Iter      : Integer := 0;
-        G         : T_Matrice_Creuse (1 .. N);
-        Pi, Temp  : T_Vecteur (1 .. N);
+        G         : T_Matrice_Creuse (0 .. N-1);
+        Pi, Temp  : T_Vecteur (0 .. N-1);
     begin
 
         -- obtention de G
