@@ -33,10 +33,12 @@ procedure PageRank is -- et pas Pied_Pied
     R_Val : Unbounded_String := To_Unbounded_String ("output");
 
     -- procédure qui récupère les options et stocke leurs valeurs
-    procedure Get_Args (Nom_Fichier : out Unbounded_String) is
+    procedure Get_Args
+       (Nom_Fichier : out Unbounded_String; Continue : in out Boolean)
+    is
         I : Integer := 1;
     begin
-        while I < Argument_Count loop
+        while (I < Argument_Count) and Continue loop
             if (Argument (I) (1) = '-') then
                 case Argument (I) (2) is
                     when 'A' =>
@@ -118,7 +120,8 @@ procedure PageRank is -- et pas Pied_Pied
                     when 'H' =>
                         -- traitement de l'option H affichage de l'aide et sortie
                         Afficher_Doc;
-                        raise Afficher_Doc_Exception;
+                        Continue := False;
+
                     when others =>
                         Afficher_Doc;
 
@@ -127,8 +130,10 @@ procedure PageRank is -- et pas Pied_Pied
             I := I + 1;
         end loop;
 
-        -- récupération du nom du fichier d'entrée
-        Nom_Fichier := To_Unbounded_String (Argument (I));
+        if Continue then
+            -- récupération du nom du fichier d'entrée
+            Nom_Fichier := To_Unbounded_String (Argument (I));
+        end if;
 
     end Get_Args;
 
@@ -220,37 +225,43 @@ procedure PageRank is -- et pas Pied_Pied
     Nom_Fichier : Unbounded_String;
     Fichier     : File_Type;
 
-    Ligne : Unbounded_String;
-    N     : Integer;
-    Dummy : Integer;
+    Ligne    : Unbounded_String;
+    N        : Integer;
+    Dummy    : Integer;
+    Continue : Boolean := True;
 
 begin
 
-    Get_Args (Nom_Fichier);
+    Get_Args (Nom_Fichier, Continue);
 
-    -- extraction de N : nombre de noeuds
-    Open (File => Fichier, Mode => In_File, Name => To_String (Nom_Fichier));
-    Ligne := To_Unbounded_String (Get_Line (Fichier));
-    Close (Fichier);
-    Get (To_String (Ligne), N, Dummy);
+    if Continue then
 
-    if C_Val then
+        -- extraction de N : nombre de noeuds
+        Open
+           (File => Fichier, Mode => In_File, Name => To_String (Nom_Fichier));
+        Ligne := To_Unbounded_String (Get_Line (Fichier));
+        Close (Fichier);
+        Get (To_String (Ligne), N, Dummy);
 
-        -- * Implémentation matrice creuse
+        if C_Val then
 
-        -- Calcule puis écrit le vecteur trié des poids
-        Ecrire_Creux
-           (Calcul (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
-            To_String (R_Val), A_Val, 10);
+            -- * Implémentation matrice creuse
 
-    else
+            -- Calcule puis écrit le vecteur trié des poids
+            Ecrire_Creux
+               (Calcul (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
+                To_String (R_Val), A_Val, 10);
 
-        -- * Implémentation matrice pleine
+        else
 
-        -- Calcule puis écrit le vecteur trié des poids
-        Ecrire_Plein
-           (Calcul (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
-            To_String (R_Val), A_Val, 10);
+            -- * Implémentation matrice pleine
+
+            -- Calcule puis écrit le vecteur trié des poids
+            Ecrire_Plein
+               (Calcul (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
+                To_String (R_Val), A_Val, 10);
+
+        end if;
 
     end if;
 
