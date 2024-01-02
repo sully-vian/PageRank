@@ -1,6 +1,7 @@
 with Ada.Text_IO;                 use Ada.Text_IO;
 with Ada.Integer_Text_IO;         use Ada.Integer_Text_IO;
 with Ada.Float_Text_IO;           use Ada.Float_Text_IO;
+with Ada.Strings.Unbounded;       use Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 
 package body matrice_creuse is
@@ -48,37 +49,56 @@ package body matrice_creuse is
 	end Composante_Recursif;
 
 
+    procedure Modifier(V : in out T_Vecteur_Creux; Indice : in Integer; Valeur : in T_Reel) is
+      
+      V_Temp : T_Vecteur_Creux;
+      
+      procedure aux(V : in out T_Vecteur_Creux) is
+      begin
+         if V = null then
+            V := new T_Cellule'(Indice,Valeur,null);
+         elsif V.all.Indice = Indice then
+            V.all.Valeur := Valeur;
+         elsif V.all.Indice < Indice then
+            aux(V.all.Suivant);
+         else
+            V_Temp := V;
+            V := new T_Cellule'(Indice,Valeur,V_Temp);
+         end if;
+      end aux;
+   begin
+      aux(V);
+   end Modifier;
+
+	--  procedure Modifier (V : in out T_Vecteur_Creux ;
+	--  			       Indice : in Integer ;
+    --                   Valeur : in T_Reel ) is
+    --      N_cellule : T_Vecteur_Creux;
+    --  begin
+    --      if Est_Nul(V) then
+    --          N_cellule := new T_Cellule;
+    --          N_cellule.Indice := Indice;
+    --          N_cellule.Valeur := Valeur;
+    --          N_cellule.Suivant := Null;
+    --          V := N_cellule;
+
+    --      elsif V.all.Suivant.Indice = V.all.Indice then
+    --          V.Suivant.Valeur := Valeur;
+
+    --      elsif V.Suivant.Indice < V.Indice then
+    --          N_cellule := new T_Cellule;
+    --          N_cellule.Indice := Indice;
+    --          N_cellule.Valeur := Valeur;
+    --          N_cellule.Suivant := V.Suivant;
+    --          V.Suivant := N_cellule;
+
+    --      else
+    --          Modifier(V.suivant, Indice, Valeur);
+
+    --      end if;
 
 
-	procedure Modifier (V : in out T_Vecteur_Creux ;
-				       Indice : in Integer ;
-                     Valeur : in T_Reel ) is
-        N_cellule : T_Vecteur_Creux;
-    begin
-        if Est_Nul(V) then
-            N_cellule := new T_Cellule;
-            N_cellule.Indice := Indice;
-            N_cellule.Valeur := Valeur;
-            N_cellule.Suivant := Null;
-            V := N_cellule;
-
-        elsif V.all.Suivant.Indice = V.all.Indice then
-            V.Suivant.Valeur := Valeur;
-
-        elsif V.Suivant.Indice < V.Indice then
-            N_cellule := new T_Cellule;
-            N_cellule.Indice := Indice;
-            N_cellule.Valeur := Valeur;
-            N_cellule.Suivant := V.Suivant;
-            V.Suivant := N_cellule;
-
-        else
-            Modifier(V.suivant, Indice, Valeur);
-
-        end if;
-
-
-	end Modifier;
+	--  end Modifier;
 
     ------------------------------------------------------- Fonctions de T_Vecteur ----------------------------------------------------------------------------------------
 
@@ -205,12 +225,13 @@ package body matrice_creuse is
     end Extraire_Arc;
 
     function Extraire
-       (Nom_Fichier : in String; N : in Integer) return T_Matrice
+       (Nom_Fichier : in String; N : in Integer) return T_Matrice_Creuse
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-        H       : T_Matrice := (1 .. N => (1 .. N => 0.0));
+        H       : T_Matrice_creuse(1..N);
         S1, S2  : Integer;
+        Compteur : Integer;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
@@ -222,11 +243,25 @@ package body matrice_creuse is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
-            -- TODO créer la matrice
+            Modifier(H(S2), S1, 1.0);
 
         end loop;
+        Compteur := 0;
+        for I in 1 .. N loop
+            for J in 1..N loop
+                if Composante_Recursif(H(J), I) /= 0.0 then
+                    Compteur := Compteur + 1;
+                end if;
+            end loop; 
+        end loop;
 
-        -- TODO diviser chaque ligne par le nombre de case non nulle de la ligne
+        for I in 1 .. N loop
+            for J in 1..N loop
+                if Composante_Recursif(H(J), I) /= 0.0 then
+                    Modifier(H(J), I, Composante_Recursif(H(j),I)/T_Reel(Compteur));
+                end if;
+            end loop; 
+        end loop;
 
         Close (Fichier);
         return H;
