@@ -249,7 +249,7 @@ begin
 
             -- Calcule puis écrit le vecteur trié des poids
             Ecrire_Creux
-               (Calcul (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
+               (Calcul_Creux(To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
                 To_String (R_Val), A_Val, 10);
 
         else

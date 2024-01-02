@@ -61,7 +61,7 @@ package Matrice_Creuse is
    function Extraire
      (Nom_Fichier : in String; N : in Integer) return T_Matrice_Creuse;
 
-   function Calcul
+   function Calcul_Creux
      (Nom_Fichier : in String; N, Max_Iter : in Integer;
       Alpha, Eps  : in T_Reel) return T_Vecteur;
 

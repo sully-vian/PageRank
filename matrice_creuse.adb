@@ -1,12 +1,5 @@
-<<<<<<< HEAD
-with Ada.Text_IO;                 use Ada.Text_IO;
-with Ada.Integer_Text_IO;         use Ada.Integer_Text_IO;
-with Ada.Float_Text_IO;           use Ada.Float_Text_IO;
-with Ada.Strings.Unbounded;       use Ada.Strings.Unbounded;
-=======
 with Ada.Text_IO;           use Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
->>>>>>> 6f1d60265fceaddc722dc57e4a9095780d26566e
 with Ada.Unchecked_Deallocation;
 
 package body matrice_creuse is
@@ -55,7 +48,6 @@ package body matrice_creuse is
 
     end Composante_Recursif;
 
-<<<<<<< HEAD
     procedure Modifier(V : in out T_Vecteur_Creux; Indice : in Integer; Valeur : in T_Reel) is
       
       V_Temp : T_Vecteur_Creux;
@@ -106,47 +98,6 @@ package body matrice_creuse is
 
 
 	--  end Modifier;
-=======
-    procedure Modifier
-       (V : in out T_Vecteur_Creux; Indice : in Integer; Valeur : in T_Reel)
-    is
-        N_cellule : T_Vecteur_Creux;
-
-        function creation_cellule return T_Vecteur_Creux is
-            N_cellule : T_Vecteur_Creux;
-        begin
-            N_cellule         := new T_Cellule;
-            N_cellule.Indice  := Indice;
-            N_cellule.Valeur  := Valeur;
-            N_cellule.Suivant := null;
-            return (N_cellule);
-        end creation_cellule;
-
-    begin
-
-        if Est_Nul (V) then
-            N_cellule := creation_cellule;
-            V         := N_cellule;
-
-        elsif V.Indice = Indice then
-            V.Valeur := Valeur;
-
-        elsif Est_Nul (V.Suivant) then
-            N_cellule := creation_cellule;
-            V.Suivant := N_cellule;
-
-        elsif V.Suivant.Indice > Indice and V.Indice < Indice then
-            N_cellule         := creation_cellule;
-            N_cellule.Suivant := V.Suivant;
-            V.Suivant         := N_cellule;
-
-        else
-            Modifier (V.Suivant, Indice, Valeur);
-
-        end if;
-
-    end Modifier;
->>>>>>> 6f1d60265fceaddc722dc57e4a9095780d26566e
 
     ------------------------------------------------------- Fonctions de T_Vecteur ----------------------------------------------------------------------------------------
 
@@ -270,8 +221,8 @@ package body matrice_creuse is
         Fin : Integer;
     begin
         -- Lit le premier entier trouvé dans Arc, puis le premier après Fin
-        Get (Arc, S1, Fin);
-        Get (Arc (Fin + 1 .. Arc'Last), S2, Fin);
+        Get(Arc, S1, Fin);
+        Get(Arc (Fin + 1 .. Arc'Last), S2, Fin);
     end Extraire_Arc;
 
     function Extraire
@@ -279,11 +230,7 @@ package body matrice_creuse is
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-<<<<<<< HEAD
         H       : T_Matrice_creuse(1..N);
-=======
-        H       : T_Matrice_Creuse (0 .. N-1);
->>>>>>> 6f1d60265fceaddc722dc57e4a9095780d26566e
         S1, S2  : Integer;
         Compteur : Integer;
     begin
@@ -296,7 +243,7 @@ package body matrice_creuse is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
-            Modifier(H(S2), S1, 1.0);
+            Modifier(H(S1), S2, 1.0);
 
         end loop;
         Compteur := 0;
@@ -321,7 +268,7 @@ package body matrice_creuse is
 
     end Extraire;
 
-    function Calcul
+    function Calcul_creux
        (Nom_Fichier : in String; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur
     is
@@ -352,6 +299,6 @@ package body matrice_creuse is
 
         return Pi;
 
-    end Calcul;
+    end Calcul_creux;
 
 end matrice_creuse;
