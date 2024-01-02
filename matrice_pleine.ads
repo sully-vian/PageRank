@@ -14,18 +14,18 @@ package Matrice_Pleine is
 
     -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
-    -- norme d'un vecteur
-    function Norme (V : in T_Vecteur) return T_Reel;
+    -- Carré de la norme euclidienne d'un vecteur
+    function Norme2 (V : in T_Vecteur) return T_Reel;
 
-    -- différence vecteur - vecteur
+    -- Différence vecteur - vecteur
     function "-" (V1, V2 : in T_Vecteur) return T_Vecteur;
 
     -- * -------------------- OPÉRATIONS SUR LES MATRICES --------------------
 
-    -- somme matrice + matrice
+    -- Somme matrice + matrice
     function "+" (A, B : in T_Matrice) return T_Matrice;
 
-    -- produit scalaire * matrice
+    -- Produit scalaire * matrice
     function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice;
 
     -- * -------------------- OPÉRATIONS TRANSVERSES --------------------
