@@ -151,10 +151,9 @@ package body matrice_creuse is
                         S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
                     end loop;
 
-                    S       :=
-                    S + V (J) * (Courant.Valeur + ((1.0 - alpha) / T_Reel (N)));
+                    S :=  S + V (J) * (Courant.Valeur + ((1.0 - alpha) / T_Reel (N)));
                     Courant := Courant.Suivant;
-                    U (I) := S;
+                    
                     if Est_Nul (Courant.Suivant) then
                         Vide := True;
                     end if;
@@ -167,7 +166,7 @@ package body matrice_creuse is
                 end loop;
             end if;
 
-            
+            U(I) := S;  
         end loop;
         return (U);
     end produit;
