@@ -147,19 +147,25 @@ package body matrice_creuse is
                     J_pred := J;
                     J      := Courant.Indice;
 
-                    for K in J_pred .. J loop
+                    for K in (J_pred+1) .. J loop
                         S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
                     end loop;
 
                     S :=  S + V (J) * (Courant.Valeur + ((1.0 - alpha) / T_Reel (N)));
-                    Courant := Courant.Suivant;
+                    
                     
                     if Est_Nul (Courant.Suivant) then
                         Vide := True;
+                    else
+                        Courant := Courant.Suivant;
                     end if;
                     exit when Vide;
                 end loop;
-            
+                if J < N-1 then 
+                    for K in J+1..(N-1) loop
+                        S := S + V(K) * ((1.0 - alpha) / T_Reel (N));
+                    end loop;
+                end if;
             else
                 for K in 0..N-1 loop
                     S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
