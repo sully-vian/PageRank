@@ -142,24 +142,32 @@ package body matrice_creuse is
             Courant := M (I);
             Vide    := False;
             J       := 0;
-            loop
-                J_pred := J;
-                J      := Courant.Indice;
+            if Courant /= Null then
+                loop
+                    J_pred := J;
+                    J      := Courant.Indice;
 
-                for K in J_pred .. J loop
+                    for K in J_pred .. J loop
+                        S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
+                    end loop;
+
+                    S       :=
+                    S + V (J) * (Courant.Valeur + ((1.0 - alpha) / T_Reel (N)));
+                    Courant := Courant.Suivant;
+                    U (I) := S;
+                    if Est_Nul (Courant.Suivant) then
+                        Vide := True;
+                    end if;
+                    exit when Vide;
+                end loop;
+            
+            else
+                for K in 0..N-1 loop
                     S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
                 end loop;
+            end if;
 
-                S       :=
-                   S + V (J) * (Courant.Valeur + ((1.0 - alpha) / T_Reel (N)));
-                Courant := Courant.Suivant;
-
-                if Est_Nul (Courant.Suivant) then
-                    Vide := True;
-                end if;
-                exit when Vide;
-            end loop;
-            U (I) := S;
+            
         end loop;
         return (U);
     end produit;
@@ -169,18 +177,16 @@ package body matrice_creuse is
        (A : in out T_Matrice_Creuse; x : in T_Reel; b : in T_Reel; N : Integer)
     is
         Courant : T_Vecteur_Creux;
-        Vide    : Boolean;
     begin
         for I in 0 .. N-1 loop
-            Courant := A (I);
-            loop
+            Courant := A(I);
+            while (Courant /= Null) and then (Courant.Suivant /= Null) loop
                 Courant.Valeur := x + b * Courant.Valeur;
                 Courant        := Courant.Suivant;
-                if Est_Nul (Courant) then
-                    Vide := True;
-                end if;
-                exit when Vide;
             end loop;
+            if courant /= Null then
+                Courant.Valeur := x + b * Courant.Valeur;
+            end if;
         end loop;
     end affine_creux;
 
@@ -230,7 +236,7 @@ package body matrice_creuse is
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-        H       : T_Matrice_creuse(1..N);
+        H       : T_Matrice_creuse(0..N-1);
         S1, S2  : Integer;
         Compteur : Integer;
     begin
@@ -247,16 +253,16 @@ package body matrice_creuse is
 
         end loop;
         Compteur := 0;
-        for I in 1 .. N loop
-            for J in 1..N loop
+        for I in 0..N-1 loop
+            for J in 0..N-1 loop
                 if Composante_Recursif(H(J), I) /= 0.0 then
                     Compteur := Compteur + 1;
                 end if;
             end loop; 
         end loop;
 
-        for I in 1 .. N loop
-            for J in 1..N loop
+        for I in 0..N-1 loop
+            for J in 0..N-1 loop
                 if Composante_Recursif(H(J), I) /= 0.0 then
                     Modifier(H(J), I, Composante_Recursif(H(j),I)/T_Reel(Compteur));
                 end if;
