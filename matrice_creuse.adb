@@ -8,6 +8,9 @@ package body matrice_creuse is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
+    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
+    use Float_IO;
+
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
        (T_Cellule, T_Vecteur_Creux);
@@ -35,7 +38,7 @@ package body matrice_creuse is
         if (Est_Nul (V)) then
             return (0.0);
 
-        elsif (Indice > V.Indice) then
+        elsif (Indice < V.Indice) then
             return (0.0);
 
         elsif Indice = V.Indice then
@@ -69,36 +72,6 @@ package body matrice_creuse is
       aux(V);
    end Modifier;
 
-	--  procedure Modifier (V : in out T_Vecteur_Creux ;
-	--  			       Indice : in Integer ;
-    --                   Valeur : in T_Reel ) is
-    --      N_cellule : T_Vecteur_Creux;
-    --  begin
-    --      if Est_Nul(V) then
-    --          N_cellule := new T_Cellule;
-    --          N_cellule.Indice := Indice;
-    --          N_cellule.Valeur := Valeur;
-    --          N_cellule.Suivant := Null;
-    --          V := N_cellule;
-
-    --      elsif V.all.Suivant.Indice = V.all.Indice then
-    --          V.Suivant.Valeur := Valeur;
-
-    --      elsif V.Suivant.Indice < V.Indice then
-    --          N_cellule := new T_Cellule;
-    --          N_cellule.Indice := Indice;
-    --          N_cellule.Valeur := Valeur;
-    --          N_cellule.Suivant := V.Suivant;
-    --          V.Suivant := N_cellule;
-
-    --      else
-    --          Modifier(V.suivant, Indice, Valeur);
-
-    --      end if;
-
-
-	--  end Modifier;
-
     ------------------------------------------------------- Fonctions de T_Vecteur ----------------------------------------------------------------------------------------
 
     --Norme d'un vecteur
@@ -117,7 +90,8 @@ package body matrice_creuse is
     begin
         for I in V1'Range loop
             V3 (I) := V1 (I) - V2 (I);
-        end loop;
+        end loop;type T_Vecteur_Creux is access T_Cellule;
+at matrice_creuse.ads (10:4)
 
         return (V3);
 
@@ -136,22 +110,24 @@ package body matrice_creuse is
         J_pred  : Integer;
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
+        Dump    : T_Reel := ((1.0 - alpha) / T_Reel (N));
     begin
         for I in 0 .. N-1 loop
             S       := 0.0;
             Courant := M (I);
             Vide    := False;
             J       := 0;
+            
             if Courant /= Null then
                 loop
                     J_pred := J;
                     J      := Courant.Indice;
 
-                    for K in (J_pred+1) .. J loop
-                        S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
-                    end loop;
+                    --  for K in (J_pred + 1) .. J loop
+                    --      S := S + V(K) * Dump;
+                    --  end loop;
 
-                    S :=  S + V (J) * (Courant.Valeur + ((1.0 - alpha) / T_Reel (N)));
+                    S :=  S + V(J) * (Courant.Valeur + Dump);
                     
                     
                     if Est_Nul (Courant.Suivant) then
@@ -163,12 +139,12 @@ package body matrice_creuse is
                 end loop;
                 if J < N-1 then 
                     for K in J+1..(N-1) loop
-                        S := S + V(K) * ((1.0 - alpha) / T_Reel (N));
+                        S := S + V(K) * Dump;
                     end loop;
                 end if;
             else
                 for K in 0..N-1 loop
-                    S := S + V (K) * ((1.0 - alpha) / T_Reel (N));
+                    S := S + V(K) * Dump;
                 end loop;
             end if;
 
@@ -210,7 +186,7 @@ package body matrice_creuse is
 
             if Vide then
                 for J in 0 .. N-1 loop
-                    Modifier (H (I), J, (1.0 / T_Reel (N)));
+                    Modifier (H (J), I, (1.0 / T_Reel (N)));
                 end loop;
             end if;
 
@@ -243,7 +219,7 @@ package body matrice_creuse is
         Ligne   : Unbounded_String;
         H       : T_Matrice_creuse(0..N-1);
         S1, S2  : Integer;
-        Compteur : Integer;
+        Par_Ligne : T_Vecteur := (0..(N-1) => 0.0);
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
@@ -254,24 +230,20 @@ package body matrice_creuse is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
-            Modifier(H(S1), S2, 1.0);
+            Modifier(H(S2), S1, 1.0);
+            Par_Ligne(S1) := Par_Ligne(S1) + 1.0;
 
         end loop;
-        Compteur := 0;
-        for I in 0..N-1 loop
-            for J in 0..N-1 loop
-                if Composante_Recursif(H(J), I) /= 0.0 then
-                    Compteur := Compteur + 1;
-                end if;
-            end loop; 
-        end loop;
+        
 
         for I in 0..N-1 loop
-            for J in 0..N-1 loop
-                if Composante_Recursif(H(J), I) /= 0.0 then
-                    Modifier(H(J), I, Composante_Recursif(H(j),I)/T_Reel(Compteur));
-                end if;
-            end loop; 
+            if Par_Ligne(I) /= 0.0 then
+                for J in 0..N-1 loop
+                    if Composante_Recursif(H(J), I) /= 0.0 then
+                        Modifier(H(J), I, Composante_Recursif(H(j),I)/Par_Ligne(I));
+                    end if;
+                end loop; 
+            end if;
         end loop;
 
         Close (Fichier);
@@ -290,13 +262,17 @@ package body matrice_creuse is
     begin
 
         -- obtention de G
-        G := Extraire (Nom_Fichier, N);
+        G := Extraire(Nom_Fichier, N);
         Construction_G_creux (G, Alpha, N);
-        Pi := (others => 1.0 / T_Reel (N));
+        Pi := (others => 1.0 / T_Reel(N));
 
         -- Calculs successifs des poids
         while Exit_Flag = 0 loop
             Temp := Pi;
+            for I in 0..(N-1) loop
+                Put(Pi(I),10,6);
+            end loop;
+            Put_Line("");
             Pi   := calcul_pikplus1_creux (G, Pi, Alpha, N);
             Iter := Iter + 1;
 
