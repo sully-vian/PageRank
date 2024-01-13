@@ -17,19 +17,35 @@ procedure Test_Creuse is
     use Int_IO;
 
 Vc : T_Vecteur_Creux;
-V : T_Vecteur(0..1) := (1.0,1.0);
+V : T_Vecteur(0..2) := (1.0,1.0,1.0);
 Courant : T_Vecteur_Creux;
-M : T_Matrice_Creuse(0..1);
+M : T_Matrice_Creuse(0..2);
 begin
 
 Initialiser(M(0));
 Initialiser(M(1));
+Initialiser(M(2));
 Modifier(M(0),1,2.0);
 Modifier(M(1),0,2.0);
-V := produit(V, M, 0.0, 2);
-for I in 0..1 loop
+Modifier(M(1),2,3.0);
+Modifier(M(2),2,5.0);
+
+
+V := produit(V, M, 0.0, 3);
+
+
+for I in 0..2 loop
+    for J in 0..2 loop
+        Put(Composante_Recursif(M(J), I));
+    end loop;
+    Put_Line("");
+end loop;
+
+for I in 0..2 loop
     Put(V(I));
 end loop;
+
+
 
 
 end Test_Creuse;

@@ -119,15 +119,36 @@ package body matrice_creuse is
             
             if Courant /= Null then
                 loop
+
+
                     J_pred := J;
                     J      := Courant.Indice;
 
-                    for K in (J_pred + 1) .. J loop
-                        S := S + V(K) * Dump;
-                    end loop;
+                    if J /= 0 and J_pred = 0 and Composante_Recursif(M(I), 0) = 0.0 then
+                        J_pred := J_pred - 1;
+                    end if;
 
-                    S :=  S + V(J) * (Courant.Valeur + Dump);
+                    for K in (J_pred + 1) .. (J-1) loop
+                        
+                        S := S + V(K) * Dump;
+                        if I = 0 then
+                            Put("S de Jpred");
+                            Put(S);
+                            Put(J_pred);
+                            Put(J);
+                            Put_line("");
+                        end if;
+                    end loop;
                     
+                    S :=  S + V(J) * (Courant.Valeur + Dump);
+                    if I = 0 then
+                            Put("S NORMAL");
+                            Put(S);
+                            Put(J_pred);
+                            Put(J);
+                            Put_line("");
+                    end if;
+
                     
                     if Est_Nul (Courant.Suivant) then
                         Vide := True;
@@ -139,7 +160,16 @@ package body matrice_creuse is
                 if J < N-1 then 
                     for K in J+1..(N-1) loop
                         S := S + V(K) * Dump;
+                        if I = 0 then
+                            Put("S de Japrès");
+                            Put(S);
+                            Put(J_pred);
+                            Put(J);
+                            Put_line("");
+                        end if;
                     end loop;
+
+                    
                 end if;
             else
                 for K in 0..N-1 loop
