@@ -90,8 +90,7 @@ package body matrice_creuse is
     begin
         for I in V1'Range loop
             V3 (I) := V1 (I) - V2 (I);
-        end loop;type T_Vecteur_Creux is access T_Cellule;
-at matrice_creuse.ads (10:4)
+        end loop;
 
         return (V3);
 
@@ -123,9 +122,9 @@ at matrice_creuse.ads (10:4)
                     J_pred := J;
                     J      := Courant.Indice;
 
-                    --  for K in (J_pred + 1) .. J loop
-                    --      S := S + V(K) * Dump;
-                    --  end loop;
+                    for K in (J_pred + 1) .. J loop
+                        S := S + V(K) * Dump;
+                    end loop;
 
                     S :=  S + V(J) * (Courant.Valeur + Dump);
                     

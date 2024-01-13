@@ -26,7 +26,7 @@ Initialiser(M(0));
 Initialiser(M(1));
 Modifier(M(0),1,2.0);
 Modifier(M(1),0,2.0);
-V := produit(V, M, 0, 2);
+V := produit(V, M, 0.0, 2);
 for I in 0..1 loop
     Put(V(I));
 end loop;
