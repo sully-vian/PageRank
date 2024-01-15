@@ -1,8 +1,10 @@
 with Ada.Text_IO;           use Ada.Text_IO;
 with PageRank_Doc;          use PageRank_Doc;
+with Ada.IO_Exceptions;
 with Ada.Command_Line;      use Ada.Command_Line;
 with PageRank_Exceptions;   use PageRank_Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+
 with Matrice_Pleine;
 with Matrice_Creuse;
 
@@ -236,12 +238,17 @@ begin
             Ligne := To_Unbounded_String (Get_Line (Fichier));
             Close (Fichier);
             Get (To_String (Ligne), N, Dummy);
+            if (N <= 0) then
+                raise Fichier_Format_Exception;
+            end if;
+
         exception
             when Ada.IO_Exceptions.Name_Error =>
                 raise Fichier_Introuvable_Exception
                    with To_String (Nom_Fichier) &
                    " est introuvable. Vérifiez son chemin d'accès.";
-            when Ada.Text_IO.Data_Error       =>
+            when Data_Error
+               | Fichier_Format_Exception => -- wrong format or constraint error
                 Afficher_Exemple_Graphe;
                 raise Fichier_Format_Exception
                    with To_String (Nom_Fichier) & " est du mauvais format.";

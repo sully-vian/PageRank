@@ -32,6 +32,9 @@ package PageRank_Doc is
     -- affiche les exemples d'utilisation du projet
     procedure Afficher_Exemples;
 
+    -- affiche un exemple de fichier graphe
+    procedure Afficher_Exemple_Graphe;
+
     -- affiche la documentation complète du projet
     procedure Afficher_Doc;
 

@@ -25,6 +25,8 @@ package Matrice_Pleine is
     -- Somme matrice + matrice
     function "+" (A, B : in T_Matrice) return T_Matrice;
 
+    function "*" (A,B : in T_Matrice) return T_Matrice;
+
     -- Produit scalaire * matrice
     function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice;
 
@@ -48,7 +50,7 @@ package Matrice_Pleine is
     function Extraire
        (Nom_Fichier : in String; N : in Integer) return T_Matrice;
 
-    function Calcul
+    function Calcul_Plein
        (Nom_Fichier : in String; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur;
 

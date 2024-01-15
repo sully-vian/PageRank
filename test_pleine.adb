@@ -78,6 +78,15 @@ procedure Test_Pleine is
         end loop;
     end Test_Addition_Matrice;
 
+    procedure Test_Produit_Matriciel is
+        A : constant T_Matrice (0 .. 1, 0 .. 1) := ((1.0, 2.0), (3.0, 4.0));
+        B : constant T_Matrice (0 .. 1, 0 .. 1) := ((5.0, 6.0), (7.0, 8.0));
+        C : constant T_Matrice (0 .. 1, 0 .. 1) :=
+           ((19.0, 22.0), (43.0, 50.0));
+    begin
+        pragma Assert (A * B = C);
+    end Test_Produit_Matriciel;
+
     procedure Test_Multiplication_Scalaire_Matrice is
         A : constant T_Matrice (0 .. 1, 0 .. 1) := ((1.0, 2.0), (3.0, 4.0));
         X : constant array (0 .. 2) of Float := (2.0, 0.0, -1.0);
@@ -133,6 +142,10 @@ begin
     New_Line;
     Test_Addition_Matrice;
     Put_Line ("Test_Addition_Matrice : OK");
+
+    New_Line;
+    Test_Produit_Matriciel;
+    Put_Line ("Test_Produit_Matriciel : OK");
 
     New_Line;
     Test_Multiplication_Scalaire_Matrice;

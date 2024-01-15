@@ -41,6 +41,20 @@ package body Matrice_Pleine is
         return C;
     end "+";
 
+    function "*" (A, B : in T_Matrice) return T_Matrice is
+        N : constant Integer := A'Length;
+        C : T_Matrice        := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+    begin
+        for I in 0 .. N - 1 loop
+            for J in 0 .. N - 1 loop
+                for K in 0 .. N - 1 loop
+                    C (I, J) := C (I, J) + A (I, K) * B (K, J);
+                end loop;
+            end loop;
+        end loop;
+        return C;
+    end "*";
+
     function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice is
         N : constant Integer := A'Length;
         C : T_Matrice (0 .. N - 1, 0 .. N - 1);

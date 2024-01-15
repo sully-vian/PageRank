@@ -1,6 +1,7 @@
 adc = gnatmake -gnatwa -gnata -g
 
 pagerank:
+	gnatclean pagerank
 	$(adc) pagerank
 
 test:
@@ -10,12 +11,10 @@ test:
 testC: 
 	$(adc) test_creuse
 	./test_creuse
-	gnatclean test_creuse
 
 testP:
 	$(adc) test_pleine
 	./test_pleine
-	gnatclean test_pleine
 
 clean:
 	gnatclean pagerank

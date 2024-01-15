@@ -5,7 +5,8 @@ package body PageRank_Doc is
     -- Écrire avec indentation
     procedure Put_Indent (S : String) is
     begin
-        Put_Indent (S);
+        Set_Col (10);
+        Put_Line (S);
     end Put_Indent;
 
     procedure Afficher_Generalites is
