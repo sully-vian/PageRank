@@ -38,31 +38,27 @@ package Matrice_Creuse is
 
    --------------------------------------------------------------FONCTION DE T_Vecteur ET T_Matrice_Creuse------------------------------------------
 
-   function Norme (V : in T_Vecteur) return T_Reel;
+   function NormeDiff (V1, V2 : in T_Vecteur) return T_Reel;
 
    function "-" (V1, V2 : in T_Vecteur) return T_Vecteur;
 
-   function produit
-     (V : T_Vecteur; M : T_Matrice_Creuse; Alpha : T_Reel; N : Integer)
-      return T_Vecteur;
+   procedure produit (V : in out T_Vecteur; M : in T_Matrice_Creuse; Alpha : in T_Reel; N : in Integer);
 
    procedure affine_creux
      (A : in out T_Matrice_Creuse; x : in T_Reel; b : in T_Reel; N : Integer);
 
    procedure Construction_G_creux
-     (H : in out T_Matrice_Creuse; Alpha : T_Reel; N : Integer);
-
-   function calcul_pikplus1_creux
-     (G : T_Matrice_Creuse; pik : T_Vecteur; Alpha : T_Reel; N : Integer)
-      return T_Vecteur;
+     (G : in out T_Matrice_Creuse; Alpha : T_Reel; Nom_Fichier : in String; N : Integer);
 
    procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer);
 
-   function Extraire
-     (Nom_Fichier : in String; N : in Integer) return T_Matrice_Creuse;
+   procedure Extraire (G : out T_Matrice_Creuse; Nom_Fichier : in String; N : in Integer);
 
    function Calcul_Creux
      (Nom_Fichier : in String; N, Max_Iter : in Integer;
       Alpha, Eps  : in T_Reel) return T_Vecteur;
-
+  
+  function Calcul_creux_aux
+       (G : in out T_Matrice_Creuse; N, Max_Iter : in Integer;
+        Alpha, Eps  : in T_Reel) return T_Vecteur;
 end Matrice_Creuse;
