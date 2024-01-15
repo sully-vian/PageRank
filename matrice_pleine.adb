@@ -158,15 +158,32 @@ package body Matrice_Pleine is
 
     end Extraire;
 
+    function ExposantRapide (A : in T_Matrice; K : in Integer) return T_Matrice
+    is
+        N    : constant Integer := A'Length;
+        B, C : T_Matrice        := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+    begin
+        if (K = 1) then
+            return A;
+        elsif (K mod 2 = 0) then
+            B := ExposantRapide (A, K / 2);
+            return B * B;
+        else
+            B := ExposantRapide (A, (K - 1) / 2);
+            C := B * B;
+            return A * C;
+        end if;
+    end ExposantRapide;
+
     -- Calcule le PageRank
-    function Calcul
+    function Calcul_Plein
        (Nom_Fichier : in String; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur
     is
-        Exit_Flag : Integer := 0;
-        Iter      : Integer := 0;
-        H, S, G   : T_Matrice (0 .. N - 1, 0 .. N - 1);
-        Pi, Temp  : T_Vecteur (0 .. N - 1);
+        Exit_Flag            : Integer := 0;
+        Iter                 : Integer := 0;
+        H, S, G, GPuissanceK : T_Matrice (0 .. N - 1, 0 .. N - 1);
+        Pi, Temp             : T_Vecteur (0 .. N - 1);
     begin
 
         -- Calcul de G
@@ -177,23 +194,30 @@ package body Matrice_Pleine is
         -- Initialisation de Pi
         Pi := (others => 1.0 / T_Reel (N));
 
-        -- Calculs successifs des poids
-        while (Exit_Flag = 0) loop
-            Temp := Pi;
-            Pi   := Pi * G;
-            Iter := Iter + 1;
+        if (Eps > 0.0) then
+            -- Calculs successifs des poids
+            while (Exit_Flag = 0) loop
+                Temp := Pi;
+                Pi   := Pi * G;
+                Iter := Iter + 1;
 
-            -- Vérifier les cas d'arret
-            if (Iter >= Max_Iter) then
-                Exit_Flag := 1;
-            elsif (Norme2 (Pi - Temp) < Eps**2) then
-                Exit_Flag := 2;
-            end if;
+                -- Vérifier les cas d'arret
+                if (Iter >= Max_Iter) then
+                    Exit_Flag := 1;
+                elsif (Norme2 (Pi - Temp) < Eps**2) then
+                    Exit_Flag := 2;
+                end if;
 
-        end loop;
+            end loop;
+
+        else
+            -- calcul de Pi par exponentiation rapide de G (on connît déjà le nombre exact d'itérations)
+            GPuissanceK := ExposantRapide (G, Max_Iter);
+            Pi          := Pi * GPuissanceK;
+        end if;
 
         return Pi;
 
-    end Calcul;
+    end Calcul_Plein;
 
 end Matrice_Pleine;

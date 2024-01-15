@@ -1,0 +1,47 @@
+digraph G1 {
+    label = "Architecture de l'application PageRank";
+    size = "10,10";
+    rankdir = TB;
+    nodesep = 0.6;
+    labelloc = "t";
+    
+    subgraph cluster_main {
+        label = "Programme principal";
+        fontsize = "20pt";
+        "pagerank.adb" [shape = box;style = bold;];
+        "pagerank_doc.ads" [shape = box;];
+        "pagerank_doc.adb" [shape = box;];
+        "pagerank_exceptions.ads" [shape = box;];
+    }
+    
+    subgraph cluster_package {
+        label = "Modules de calcul";
+        fontsize = "20pt";
+        "matrice_creuse.ads" [shape = box;];
+        "matrice_creuse.adb" [shape = box;];
+        "matrice_pleine.ads" [shape = box;];
+        "matrice_pleine.adb" [shape = box;];
+    }
+    
+    subgraph cluster_tests {
+        label = Tests;
+        fontsize = "20pt";
+        "test_creuse.adb" [shape = rect;];
+        "test_pleine.adb" [shape = box;];
+    }
+    
+    // prog principal
+    "pagerank.adb" -> "matrice_creuse.ads" [label = Utilise;];
+    "pagerank.adb" -> "matrice_pleine.ads" [label = Utilise;];
+    "pagerank.adb" -> "pagerank_doc.ads" [label = Utilise;];
+    "pagerank.adb" -> "pagerank_exceptions.ads" [label = Utilise;];
+    
+    // modules
+    "matrice_creuse.adb" -> "matrice_creuse.ads" [label = Réalise;];
+    "matrice_pleine.adb" -> "matrice_pleine.ads" [label = Réalise;];
+    "pagerank_doc.adb" -> "pagerank_doc.ads" [label = Réalise;];
+    
+    // tests
+    "test_creuse.adb" -> "matrice_creuse.ads" [label = Utilise;];
+    "test_pleine.adb" -> "matrice_pleine.ads" [label = Utilise;];
+}

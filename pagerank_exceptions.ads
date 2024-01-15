@@ -2,11 +2,11 @@
 
 package PageRank_Exceptions is
 
-    Arg_Option_Exception : exception; -- l'option demandée n'est pas définie
+    Arg_Option_Exception : exception; -- Erreur sur l'entrée d'argument
 
-    Arg_Type_Exception : exception; -- un argument entré n'est pas du bon type
+    Fichier_Introuvable_Exception : exception; -- le fichier entré n'est pas trouvé
 
-    Fichier_Format_Exception : exception; -- le fichier entré n'est pas dand le bon format
+    Fichier_Format_Exception : exception; -- le fichier entré n'est pas dans le bon format
 
     Afficher_Doc_Exception : exception; -- la documentation a été demandée (et affichée)
 

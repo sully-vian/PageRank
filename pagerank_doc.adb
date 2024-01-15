@@ -2,6 +2,12 @@ with Ada.Text_IO; use Ada.Text_IO;
 
 package body PageRank_Doc is
 
+    -- Écrire avec indentation
+    procedure Put_Indent (S : String) is
+    begin
+        Put_Indent (S);
+    end Put_Indent;
+
     procedure Afficher_Generalites is
     begin
         New_Line;
@@ -12,96 +18,77 @@ package body PageRank_Doc is
         Put_Line ("orienté à l'aide de l'algorithme de PageRank.");
         New_Line;
         Put_Line ("Utilisation :");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("> ./pagerank [-A <valeur>] [-K <valeur>] [-E <valeur>] [-P] [-C] [-R <prefixe>] sujet.net");
     end Afficher_Generalites;
 
     procedure Afficher_A_Doc is
     begin
         Put_Line ("-A <valeur>     : Float     (0.0 <= A <= 1.0))");
-        Set_Col (10); -- Indente de 5 colonnes
-        Put_Line
+        Put_Indent
            ("Définir la valeur de alpha. Laveleur doit être comprise entre 0 et 1au sens");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("large. Si l'option -A n'est pas précisée, on utilisera 0.85.");
     end Afficher_A_Doc;
 
     procedure Afficher_K_Doc is
     begin
         Put_Line ("-K <valeur>     : Integer   (K >= 0)");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("Définir l'indice K du vecteur poids à calculer, πK, grâce à l'algorithme");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("PageRank. La valeur doit être un entier positif. Sa valeur par défaut est 150.");
     end Afficher_K_Doc;
 
     procedure Afficher_E_Doc is
     begin
         Put_Line ("-E <valeur>     : Float     (E >= 0.0)");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("Définir une précision (un epsilon) qui permettra d'interrompre le calcul du");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("PageRank si le vecteur poids est à une distance du vecteur poids précédent");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("strictement inféreure à epsilon. La valeur est un nombre réel positif. Sa valeur");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("par défaut est 0.0 (donc désactivé). La valeur de l'option -K limitera le nombre");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("de termes de πk calculés. Ceci garantira la terminaison du programme. La");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("distance entre deux vecteurs sera la plus grande des distances entre les");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("composantes des deux vecteurs (valeur absolue de la différence des composantes).");
     end Afficher_E_Doc;
 
     procedure Afficher_P_Doc is
     begin
         Put_Line ("-P");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("Choisir l'algorithme avec des matrices pleines (la matrice G est calculée).");
     end Afficher_P_Doc;
 
     procedure Afficher_C_Doc is
     begin
         Put_Line ("-C");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("Choisir l'algorithme avec des matrices creuses (la matrice G n'est pas");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("calculée). C'est l'algorithme qui est mis en œuvre par défaut.");
     end Afficher_C_Doc;
 
     procedure Afficher_R_Doc is
     begin
         Put_Line ("-R <prefixe>     : String");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("Choisir le préfixe des fichiers résultats, par défaut ""output"". Les fichiers");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("produits seront donc <prefixe>.pr pour le classement des nœuds et <prefixe>.prw");
-        Set_Col (10);
-        Put_Line ("pour les poids.");
+        Put_Indent ("pour les poids.");
     end Afficher_R_Doc;
 
     procedure Afficher_H_Doc is
     begin
         Put_Line ("-H");
-        Set_Col (10);
-        Put_Line ("Afficher la documentation complète.");
+        Put_Indent ("Afficher la documentation complète.");
     end Afficher_H_Doc;
 
     procedure Afficher_Options_Doc is
@@ -130,8 +117,7 @@ package body PageRank_Doc is
         Put_Line ("----------| EXEMPLES D'UTILISATION |----------");
         New_Line;
         Put_Line ("Exemple 1");
-        Set_Col (10);
-        Put_Line ("> ./pagerank sujet.net");
+        Put_Indent ("> ./pagerank sujet.net");
         New_Line;
         Put_Line
            ("Cet appel analyse le fichier sujet.net en version matrice creuse, avec calcul de");
@@ -141,8 +127,7 @@ package body PageRank_Doc is
 
         New_Line;
         Put_Line ("Exemple 2");
-        Set_Col (10);
-        Put_Line ("> ./pagerank -P -A 0.90 -K 20 sujet2.net");
+        Put_Indent ("> ./pagerank -P -A 0.90 -K 20 sujet2.net");
         New_Line;
         Put_Line
            ("Cet appel analyse  le fichier exemple2.net avec une valeur de alpha à 0.90, avec");
@@ -152,8 +137,7 @@ package body PageRank_Doc is
 
         New_Line;
         Put_Line ("Exemple 3");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("> ./pagerank -E 0.001 -K 20 -P -E 0.0001 -A 0.70 -C exemple3.txt");
         New_Line;
         Put_Line
@@ -168,8 +152,7 @@ package body PageRank_Doc is
 
         New_Line;
         Put_Line ("Exemple 4");
-        Set_Col (10);
-        Put_Line ("> ./pagerank -E 0.01 -K 30 -C -A 1 exemple4.txt");
+        Put_Indent ("> ./pagerank -E 0.01 -K 30 -C -A 1 exemple4.txt");
         New_Line;
         Put_Line
            ("Cet appel analyse le fichier exemple3.txt avec une valeur de alpha à 1 en");
@@ -181,8 +164,7 @@ package body PageRank_Doc is
 
         New_Line;
         Put_Line ("Exemple 5");
-        Set_Col (10);
-        Put_Line
+        Put_Indent
            ("> ./pagerank -R exemple5 -K 10 -R exemple5-K10 exemple5.txt");
         New_Line;
         Put_Line
@@ -195,8 +177,7 @@ package body PageRank_Doc is
 
         New_Line;
         Put_Line ("Exemple 6");
-        Set_Col (10);
-        Put_Line ("> ./pagerank -K 500 -K -10 -A 2.5 -C exemple6.txt");
+        Put_Indent ("> ./pagerank -K 500 -K -10 -A 2.5 -C exemple6.txt");
         New_Line;
         Put_Line
            ("Le programme signalera une erreur sur la valeur qui suit l'option -K car elle");
@@ -206,6 +187,37 @@ package body PageRank_Doc is
            ("erreurs suivantes. Ici la valeur qui suit -A doit être comprise entre 0 et 1.");
     end Afficher_Exemples;
 
+    procedure Afficher_Exemple_Graphe is
+    begin
+        Put_Line ("----------| EXEMPLE DE Graphe |----------");
+        New_Line;
+        Put_Line ("6");
+        Put_Line ("0 1");
+        Put_Line ("0 2");
+        Put_Line ("2 0");
+        Put_Line ("2 1");
+        Put_Line ("2 4");
+        Put_Line ("3 4");
+        Put_Line ("3 5");
+        Put_Line ("4 3");
+        Put_Line ("4 5");
+        Put_Line ("5 3");
+        New_Line;
+        Put_Line ("Explication :");
+        Put_Indent
+           ("La première ligne indique le nombre de nœuds du graphe (6). Les lignes");
+        Put_Indent
+           ("suivantes indiquent les arcs du graphe. Ici, le nœud 0 a deux arcs sortants, un");
+        Put_Indent
+           ("vers le nœud 1 et un vers le nœud 2. Le nœud 2 a trois arcs sortants, un vers le");
+        Put_Indent
+           ("nœud 0, un vers le nœud 1 et un vers le nœud 4. Le nœud 3 a deux arcs sortants,");
+        Put_Indent
+           ("un vers le nœud 4 et un vers le nœud 5. Le nœud 4 a deux arcs sortants, un vers");
+        Put_Indent
+           ("le nœud 3 et un vers le nœud 5. Le nœud 5 a un arc sortant vers le nœud 3.");
+    end Afficher_Exemple_Graphe;
+
     procedure Afficher_Doc is
     begin
         Afficher_Generalites;
@@ -214,6 +226,7 @@ package body PageRank_Doc is
         New_Line;
         Afficher_Exemples;
         New_Line;
+        Afficher_Exemple_Graphe;
     end Afficher_Doc;
 
 end PageRank_Doc;
