@@ -44,7 +44,7 @@ package Matrice_Pleine is
     function Modif_2 (S : in T_Matrice; Alpha : in T_Reel) return T_Matrice;
 
     -- Extrait les noms des sommets d'un arc entré en chaine de caractères
-    procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer);
+    procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer; N : in Integer);
 
     -- Renvoie la matrice d'adjacence correspondant au fichier donné en entrée avec le nombre de noeuds du graphe
     function Extraire

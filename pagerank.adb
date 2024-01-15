@@ -243,12 +243,12 @@ begin
             end if;
 
         exception
-            when Ada.IO_Exceptions.Name_Error =>
+            when Ada.IO_Exceptions.Name_Error => -- le fichier n'existe pas
                 raise Fichier_Introuvable_Exception
                    with To_String (Nom_Fichier) &
                    " est introuvable. Vérifiez son chemin d'accès.";
             when Data_Error
-               | Fichier_Format_Exception => -- wrong format or constraint error
+               | Fichier_Format_Exception => -- pas d'entier trouvé, le fichier entré n'a pas le bon format
                 Afficher_Exemple_Graphe;
                 raise Fichier_Format_Exception
                    with To_String (Nom_Fichier) & " est du mauvais format.";

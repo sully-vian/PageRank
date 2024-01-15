@@ -1,4 +1,5 @@
 with Ada.Text_IO;           use Ada.Text_IO;
+with PageRank_Exceptions;   use PageRank_Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
 package body Matrice_Pleine is
@@ -123,12 +124,29 @@ package body Matrice_Pleine is
         return G;
     end Modif_2;
 
-    procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer) is
+    procedure Extraire_Arc
+       (Arc : in String; S1, S2 : out Integer; N : in Integer)
+    is
         Fin : Integer;
     begin
         -- Lit le premier entier trouvé dans Arc, puis le premier après Fin
         Get (Arc, S1, Fin);
         Get (Arc (Fin + 1 .. Arc'Last), S2, Fin);
+
+        if (S1 >= N) or else (S2 >= N) or else (S1 < 0) or else (S2 < 0) then
+            raise Constraint_Error;
+        end if;
+    exception
+        when Data_Error
+           | Fichier_Format_Exception => -- Format invalide
+            Afficher_Exemple_Graphe;
+            raise Fichier_Format_Exception
+               with To_String (Arc) & " est du mauvais format pour représenter un noeud.";
+
+        when Constraint_Error => -- noeuds dans le mauvais intervalle
+            Afficher_Exemple_Graphe;
+            raise Fichier_Format_Exception
+               with To_String (Arc) & " l'indice des noeuds est invalide.";
     end Extraire_Arc;
 
     function Extraire
@@ -225,7 +243,7 @@ package body Matrice_Pleine is
             end loop;
 
         else
-            -- calcul de Pi par exponentiation rapide de G (on connît déjà le nombre exact d'itérations)
+            -- calcul de Pi par exponentiation rapide de G (on connaît déjà le nombre exact d'itérations)
             GPuissanceK := ExposantRapide (G, Max_Iter);
             Pi          := Pi * GPuissanceK;
         end if;
