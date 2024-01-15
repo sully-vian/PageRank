@@ -123,31 +123,17 @@ package body matrice_creuse is
 
                     J_pred := J;
                     J      := Courant.Indice;
-
-                    if J /= 0 and J_pred = 0 and Composante_Recursif(M(I), 0) = 0.0 then
+                    
+                    if J /= 0 and J_pred = 0 and M(I).Valeur = 0.0 then
                         J_pred := J_pred - 1;
                     end if;
 
                     for K in (J_pred + 1) .. (J-1) loop
                         
                         S := S + V(K) * Dump;
-                        if I = 0 then
-                            Put("S de Jpred");
-                            Put(S);
-                            Put(J_pred);
-                            Put(J);
-                            Put_line("");
-                        end if;
                     end loop;
                     
                     S :=  S + V(J) * (Courant.Valeur + Dump);
-                    if I = 0 then
-                            Put("S NORMAL");
-                            Put(S);
-                            Put(J_pred);
-                            Put(J);
-                            Put_line("");
-                    end if;
 
                     
                     if Est_Nul (Courant.Suivant) then
@@ -160,13 +146,6 @@ package body matrice_creuse is
                 if J < N-1 then 
                     for K in J+1..(N-1) loop
                         S := S + V(K) * Dump;
-                        if I = 0 then
-                            Put("S de Japrès");
-                            Put(S);
-                            Put(J_pred);
-                            Put(J);
-                            Put_line("");
-                        end if;
                     end loop;
 
                     
@@ -179,6 +158,7 @@ package body matrice_creuse is
 
             U(I) := S;  
         end loop;
+        Put("Produit terminé");
         return (U);
     end produit;
 
@@ -203,22 +183,28 @@ package body matrice_creuse is
     procedure Construction_G_creux
        (H : in out T_Matrice_Creuse; Alpha : T_Reel; N : Integer)
     is
-        Vide : Boolean;
+        Ligne_vide : T_Vecteur(0..N-1);
+        Courant : T_Vecteur_Creux;
     begin
+        Ligne_vide := (others => 1.0);
         for I in 0 .. N-1 loop
-            Vide := True;
-            for J in 0 .. N-1 loop
-                if Composante_Recursif (H (J), I) /= 0.0 then
-                    Vide := False;
+            Courant := H(I);
+            while (Courant /= Null) loop
+                if Courant.Valeur /= 0.0 then
+                    Ligne_vide(Courant.Indice) := 0.0;
                 end if;
+                Courant := Courant.Suivant;
             end loop;
+        end loop;
 
-            if Vide then
-                for J in 0 .. N-1 loop
-                    Modifier (H (J), I, (1.0 / T_Reel (N)));
-                end loop;
-            end if;
-
+        for I in 0 .. N-1 loop
+            Courant := H(I);
+            while (Courant /= Null) loop
+                if Ligne_vide(Courant.Indice) = 1.0 then
+                    Courant.Valeur := (1.0/T_reel(N));
+                end if;
+                Courant := Courant.Suivant;
+            end loop;
         end loop;
         affine_creux (H, 0.0, Alpha, N);
     end Construction_G_creux;
@@ -249,6 +235,7 @@ package body matrice_creuse is
         H       : T_Matrice_creuse(0..N-1);
         S1, S2  : Integer;
         Par_Ligne : T_Vecteur := (0..(N-1) => 0.0);
+        Courant : T_Vecteur_Creux;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
@@ -263,16 +250,15 @@ package body matrice_creuse is
             Par_Ligne(S1) := Par_Ligne(S1) + 1.0;
 
         end loop;
-        
+        Put("Cp1");
 
         for I in 0..N-1 loop
-            if Par_Ligne(I) /= 0.0 then
-                for J in 0..N-1 loop
-                    if Composante_Recursif(H(J), I) /= 0.0 then
-                        Modifier(H(J), I, Composante_Recursif(H(j),I)/Par_Ligne(I));
-                    end if;
-                end loop; 
-            end if;
+            Courant := H(I);
+            while Courant /= Null loop
+                Courant.Valeur := Courant.Valeur/Par_ligne(Courant.Indice);
+                Courant := Courant.Suivant;
+            end loop;
+            
         end loop;
 
         Close (Fichier);
@@ -292,16 +278,14 @@ package body matrice_creuse is
 
         -- obtention de G
         G := Extraire(Nom_Fichier, N);
+        Put("Cp2");
         Construction_G_creux (G, Alpha, N);
+        Put("Cp3");
         Pi := (others => 1.0 / T_Reel(N));
 
         -- Calculs successifs des poids
         while Exit_Flag = 0 loop
             Temp := Pi;
-            for I in 0..(N-1) loop
-                Put(Pi(I),10,6);
-            end loop;
-            Put_Line("");
             Pi   := calcul_pikplus1_creux (G, Pi, Alpha, N);
             Iter := Iter + 1;
 
