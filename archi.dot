@@ -1,5 +1,4 @@
 digraph G1 {
-    label = "Architecture de l'application PageRank";
     size = "10,10";
     rankdir = TB;
     nodesep = 0.6;
