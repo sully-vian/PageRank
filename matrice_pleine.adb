@@ -137,11 +137,11 @@ package body Matrice_Pleine is
             raise Constraint_Error;
         end if;
     exception
-        when Data_Error
-           | Fichier_Format_Exception => -- Format invalide
+        when Data_Error | Fichier_Format_Exception => -- Format invalide
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with To_String (Arc) & " est du mauvais format pour représenter un noeud.";
+               with To_String (Arc) &
+               " est du mauvais format pour représenter un noeud.";
 
         when Constraint_Error => -- noeuds dans le mauvais intervalle
             Afficher_Exemple_Graphe;
@@ -168,7 +168,7 @@ package body Matrice_Pleine is
 
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
-            Extraire_Arc (To_String (Ligne), S1, S2);
+            Extraire_Arc (To_String (Ligne), S1, S2, N);
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
             H (S1, S2)     := 1.0;
 
