@@ -8,9 +8,6 @@ package body matrice_creuse is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
-    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
-    use Float_IO;
-
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
        (T_Cellule, T_Vecteur_Creux);
@@ -22,7 +19,11 @@ package body matrice_creuse is
 
     procedure Detruire (V : in out T_Vecteur_Creux) is
     begin
+        if V /= Null then
+            Detruire(V.Suivant);
+        end if; 
         Free (V);
+        
     end Detruire;
 
     function Est_Nul (V : in T_Vecteur_Creux) return Boolean is
@@ -67,6 +68,7 @@ package body matrice_creuse is
             V_Temp := V;
             V := new T_Cellule'(Indice,Valeur,V_Temp);
          end if;
+         Detruire(V_temp);
       end aux;
    begin
       aux(V);
@@ -75,14 +77,14 @@ package body matrice_creuse is
     ------------------------------------------------------- Fonctions de T_Vecteur ----------------------------------------------------------------------------------------
 
     --Norme d'un vecteur
-    function Norme (V : in T_Vecteur) return T_Reel is
+    function NormeDiff (V1,V2 : in T_Vecteur) return T_Reel is
         S : T_Reel := 0.0;
     begin
-        for I in V'Range loop
-            S := S + (V (I) * V (I));
+        for I in V1'Range loop
+            S := S + ((V1(I)-V2(I)) * (V1(I)-V2(I)));
         end loop;
         return S;
-    end Norme;
+    end NormeDiff;
 
     --Différence de 2 vecteurs
     function "-" (V1, V2 : in T_Vecteur) return T_Vecteur is
@@ -99,17 +101,14 @@ package body matrice_creuse is
     --------------------------------------------------------------- Fonction de T_Matrice_Creuse --------------------------------------------------------------------------------
 
     -- produit vecteur * matrice
-    function produit
-       (V : T_Vecteur; M : T_Matrice_Creuse; alpha : T_Reel; N : Integer)
-        return T_Vecteur
+    procedure produit(V : in out T_Vecteur; M : in T_Matrice_Creuse; alpha : in T_Reel; N : in Integer)
     is
-        U       : T_Vecteur (0 .. N-1);
         S       : T_Reel;
         J       : Integer;
         J_pred  : Integer;
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
-        Dump    : T_Reel := ((1.0 - alpha) / T_Reel (N));
+        Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
     begin
         for I in 0 .. N-1 loop
             S       := 0.0;
@@ -119,7 +118,6 @@ package body matrice_creuse is
             
             if Courant /= Null then
                 loop
-
 
                     J_pred := J;
                     J      := Courant.Indice;
@@ -136,7 +134,7 @@ package body matrice_creuse is
                     S :=  S + V(J) * (Courant.Valeur + Dump);
 
                     
-                    if Est_Nul (Courant.Suivant) then
+                    if Est_Nul(Courant.Suivant) then
                         Vide := True;
                     else
                         Courant := Courant.Suivant;
@@ -156,10 +154,9 @@ package body matrice_creuse is
                 end loop;
             end if;
 
-            U(I) := S;  
+            V(I) := S; 
         end loop;
         Put("Produit terminé");
-        return (U);
     end produit;
 
     -- Ajoute x a toutes les cases de A
@@ -181,14 +178,15 @@ package body matrice_creuse is
     end affine_creux;
 
     procedure Construction_G_creux
-       (H : in out T_Matrice_Creuse; Alpha : T_Reel; N : Integer)
+       (G : in out T_Matrice_Creuse; Alpha : T_Reel; Nom_Fichier : in String; N : Integer)
     is
         Ligne_vide : T_Vecteur(0..N-1);
         Courant : T_Vecteur_Creux;
     begin
+        Extraire(G,Nom_Fichier, N);
         Ligne_vide := (others => 1.0);
         for I in 0 .. N-1 loop
-            Courant := H(I);
+            Courant := G(I);
             while (Courant /= Null) loop
                 if Courant.Valeur /= 0.0 then
                     Ligne_vide(Courant.Indice) := 0.0;
@@ -198,7 +196,7 @@ package body matrice_creuse is
         end loop;
 
         for I in 0 .. N-1 loop
-            Courant := H(I);
+            Courant := G(I);
             while (Courant /= Null) loop
                 if Ligne_vide(Courant.Indice) = 1.0 then
                     Courant.Valeur := (1.0/T_reel(N));
@@ -206,18 +204,10 @@ package body matrice_creuse is
                 Courant := Courant.Suivant;
             end loop;
         end loop;
-        affine_creux (H, 0.0, Alpha, N);
+        affine_creux (G, 0.0, Alpha, N);
     end Construction_G_creux;
 
-    function calcul_pikplus1_creux
-       (G : T_Matrice_Creuse; pik : T_Vecteur; Alpha : T_Reel; N : Integer)
-        return T_Vecteur
-    is
-        pikplus1 : T_Vecteur (0 .. N-1);
-    begin
-        pikplus1 := produit (pik, G, Alpha, N);
-        return (pikplus1);
-    end calcul_pikplus1_creux;
+  
 
     procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer) is
         Fin : Integer;
@@ -227,14 +217,13 @@ package body matrice_creuse is
         Get(Arc (Fin + 1 .. Arc'Last), S2, Fin);
     end Extraire_Arc;
 
-    function Extraire
-       (Nom_Fichier : in String; N : in Integer) return T_Matrice_Creuse
+    procedure Extraire
+       (G : out T_Matrice_Creuse; Nom_Fichier : in String; N : in Integer)
     is
         Fichier : File_Type;
         Ligne   : Unbounded_String;
-        H       : T_Matrice_creuse(0..N-1);
         S1, S2  : Integer;
-        Par_Ligne : T_Vecteur := (0..(N-1) => 0.0);
+        Par_Ligne : T_Vecteur(0..N-1) := (others => 0.0);
         Courant : T_Vecteur_Creux;
     begin
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
@@ -246,14 +235,14 @@ package body matrice_creuse is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2);
-            Modifier(H(S2), S1, 1.0);
+            Modifier(G(S2), S1, 1.0);
             Par_Ligne(S1) := Par_Ligne(S1) + 1.0;
 
         end loop;
         Put("Cp1");
 
         for I in 0..N-1 loop
-            Courant := H(I);
+            Courant := G(I);
             while Courant /= Null loop
                 Courant.Valeur := Courant.Valeur/Par_ligne(Courant.Indice);
                 Courant := Courant.Suivant;
@@ -262,43 +251,53 @@ package body matrice_creuse is
         end loop;
 
         Close (Fichier);
-        return H;
 
     end Extraire;
 
-    function Calcul_creux
-       (Nom_Fichier : in String; N, Max_Iter : in Integer;
+    function calcul_creux (Nom_Fichier : in String; N, Max_Iter : in Integer;
+        Alpha, Eps  : in T_Reel) return T_Vecteur
+
+    is
+        G : T_Matrice_Creuse (0 .. N-1);
+    begin
+        Construction_G_creux (G, Alpha, Nom_Fichier, N);
+        Put("Cp2");
+        return(Calcul_creux_aux(G,N,Max_Iter,Alpha,Eps));
+    end calcul_creux;
+
+
+    function Calcul_creux_aux
+       (G : in out T_Matrice_Creuse; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur
     is
         Exit_Flag : Integer := 0;
         Iter      : Integer := 0;
-        G         : T_Matrice_Creuse (0 .. N-1);
         Pi, Temp  : T_Vecteur (0 .. N-1);
     begin
-
-        -- obtention de G
-        G := Extraire(Nom_Fichier, N);
-        Put("Cp2");
-        Construction_G_creux (G, Alpha, N);
         Put("Cp3");
         Pi := (others => 1.0 / T_Reel(N));
 
-        -- Calculs successifs des poids
+        --Calculs successifs des poids
         while Exit_Flag = 0 loop
             Temp := Pi;
-            Pi   := calcul_pikplus1_creux (G, Pi, Alpha, N);
+            Put("CpPreProduit");
+            produit(Pi, G, Alpha, N);
             Iter := Iter + 1;
 
-            -- Vérifier les cas d'arret
+        --Vérifier les cas d'arret
             if Iter > Max_Iter then
                 Exit_Flag := 1;
-            elsif Norme (Pi - Temp) < Eps then
-                Exit_Flag := 2;
+            elsif Eps /= 0.0 then
+                if NormeDiff(Pi,Temp) < Eps**2 then
+                    Exit_Flag := 2;
+                end if;
             end if;
         end loop;
-
+        for I in 0..N-1 loop
+            Detruire(G(I));
+        end loop;
         return Pi;
 
-    end Calcul_creux;
+    end Calcul_creux_aux;
 
 end matrice_creuse;
