@@ -155,7 +155,7 @@ package body Matrice_Pleine is
         Fichier   : File_Type;
         Ligne     : Unbounded_String;
         H         : T_Matrice := (0 .. N - 1 => (0 .. (N - 1) => 0.0));
-        Par_Ligne : T_Vecteur := (0 .. N - 1 => 0.0);
+        Nb_Sortant : T_Vecteur := (0 .. N - 1 => 0.0);
         S1, S2    : Integer;
     begin
 
@@ -169,7 +169,7 @@ package body Matrice_Pleine is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2, N);
-            Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
+            Nb_Sortant (S1) := Nb_Sortant (S1) + 1.0;
             H (S1, S2)     := 1.0;
 
         end loop;
@@ -179,9 +179,9 @@ package body Matrice_Pleine is
         -- Remplacement des arcs par leur poids normalisé
         -- on obtent une matrice (presque) stochastique
         for I in 0 .. N - 1 loop
-            if (Par_Ligne (I) /= 0.0) then
+            if (Nb_Sortant (I) /= 0.0) then
                 for J in 0 .. N - 1 loop
-                    H (I, J) := H (I, J) / Par_Ligne (I);
+                    H (I, J) := H (I, J) / Nb_Sortant (I);
                 end loop;
             end if;
         end loop;
