@@ -35,12 +35,10 @@ procedure PageRank is -- et pas Pied_Pied
     R_Val : Unbounded_String := To_Unbounded_String ("output");
 
     -- procédure qui récupère les options et stocke leurs valeurs
-    procedure Get_Args
-       (Nom_Fichier : out Unbounded_String; Continue : in out Boolean)
-    is
+    procedure Get_Args (Nom_Fichier : out Unbounded_String) is
         I : Integer := 1;
     begin
-        while (I < Argument_Count) and Continue loop
+        while (I < Argument_Count) loop
             if (Argument (I) (1) = '-') then
                 case Argument (I) (2) is
 
@@ -111,23 +109,20 @@ procedure PageRank is -- et pas Pied_Pied
                         end;
 
                     when 'H' => -- traitement de l'option H affichage de l'aide et sortie
-                        Afficher_Doc;
-                        Continue := False;
+                        raise Afficher_Doc_Exception; -- levée de l'xception associée
 
                     when others => -- cas d'option inconnue
-                        Put_Line ("Option inconnue : " & Argument (I));
                         Afficher_Doc;
-                        Continue := False;
+                        raise Arg_Option_Exception
+                           with "Option inconnue : " & Argument (I);
 
                 end case;
             end if;
             I := I + 1;
         end loop;
 
-        if Continue then
-            -- récupération du nom du fichier d'entrée
-            Nom_Fichier := To_Unbounded_String (Argument (I));
-        end if;
+        -- récupération du nom du fichier d'entrée
+        Nom_Fichier := To_Unbounded_String (Argument (I));
 
     end Get_Args;
 
@@ -222,58 +217,56 @@ procedure PageRank is -- et pas Pied_Pied
     Ligne    : Unbounded_String;
     N        : Integer;
     Dummy    : Integer;
-    Continue : Boolean := True;
 
 begin
 
-    Get_Args (Nom_Fichier, Continue);
+    Get_Args (Nom_Fichier);
 
-    if Continue then
-
-        -- extraction de N : nombre de noeuds
-        begin
-            Open
-               (File => Fichier, Mode => In_File,
-                Name => To_String (Nom_Fichier));
-            Ligne := To_Unbounded_String (Get_Line (Fichier));
-            Close (Fichier);
-            Get (To_String (Ligne), N, Dummy);
-            if (N <= 0) then
-                raise Fichier_Format_Exception;
-            end if;
-
-        exception
-            when Ada.IO_Exceptions.Name_Error => -- le fichier n'existe pas
-                raise Fichier_Introuvable_Exception
-                   with To_String (Nom_Fichier) &
-                   " est introuvable. Vérifiez son chemin d'accès.";
-            when Data_Error
-               | Fichier_Format_Exception => -- pas d'entier trouvé, le fichier entré n'a pas le bon format
-                Afficher_Exemple_Graphe;
-                raise Fichier_Format_Exception
-                   with To_String (Nom_Fichier) & " est du mauvais format.";
-        end;
-
-        if C_Val then
-
-            -- * Implémentation matrice creuse
-
-            -- Calcule puis écrit le vecteur trié des poids
-            Ecrire_Creux
-               (Calcul_Creux (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
-                To_String (R_Val), A_Val, 10);
-
-        else
-
-            -- * Implémentation matrice pleine
-
-            -- Calcule puis écrit le vecteur trié des poids
-            Ecrire_Plein
-               (Calcul_Plein (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
-                To_String (R_Val), A_Val, 10);
-
+    -- extraction de N : nombre de noeuds
+    begin
+        Open
+           (File => Fichier, Mode => In_File, Name => To_String (Nom_Fichier));
+        Ligne := To_Unbounded_String (Get_Line (Fichier));
+        Close (Fichier);
+        Get (To_String (Ligne), N, Dummy);
+        if (N <= 0) then
+            raise Fichier_Format_Exception;
         end if;
 
+    exception
+        when Ada.IO_Exceptions.Name_Error => -- le fichier n'existe pas
+            raise Fichier_Introuvable_Exception
+               with To_String (Nom_Fichier) &
+               " est introuvable. Vérifiez son chemin d'accès.";
+        when Data_Error
+           | Fichier_Format_Exception => -- pas d'entier trouvé, le fichier entré n'a pas le bon format
+            Afficher_Exemple_Graphe;
+            raise Fichier_Format_Exception
+               with To_String (Nom_Fichier) & " est du mauvais format.";
+    end;
+
+    if C_Val then
+
+        -- * Implémentation matrice creuse
+
+        -- Calcule puis écrit le vecteur trié des poids
+        Ecrire_Creux
+           (Calcul_Creux (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
+            To_String (R_Val), A_Val, 10);
+
+    else
+
+        -- * Implémentation matrice pleine
+
+        -- Calcule puis écrit le vecteur trié des poids
+        Ecrire_Plein
+           (Calcul_Plein (To_String (Nom_Fichier), N, K_Val, A_Val, E_Val),
+            To_String (R_Val), A_Val, 10);
+
     end if;
+
+exception -- traitement de l'exception dans le bloc parent de tous pour stoper l'exécution du programme
+    when Afficher_Doc_Exception =>
+        Afficher_Doc;
 
 end PageRank;

@@ -1,4 +1,5 @@
 with Ada.Text_IO;           use Ada.Text_IO;
+with PageRank_Doc;          use PageRank_Doc;
 with PageRank_Exceptions;   use PageRank_Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
@@ -140,23 +141,22 @@ package body Matrice_Pleine is
         when Data_Error | Fichier_Format_Exception => -- Format invalide
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with To_String (Arc) &
-               " est du mauvais format pour représenter un noeud.";
+               with Arc & " est du mauvais format pour représenter un noeud.";
 
         when Constraint_Error => -- noeuds dans le mauvais intervalle
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with To_String (Arc) & " l'indice des noeuds est invalide.";
+               with Arc & " l'indice des noeuds est invalide.";
     end Extraire_Arc;
 
     function Extraire
        (Nom_Fichier : in String; N : in Integer) return T_Matrice
     is
-        Fichier   : File_Type;
-        Ligne     : Unbounded_String;
-        H         : T_Matrice := (0 .. N - 1 => (0 .. (N - 1) => 0.0));
+        Fichier    : File_Type;
+        Ligne      : Unbounded_String;
+        H          : T_Matrice := (0 .. N - 1 => (0 .. (N - 1) => 0.0));
         Nb_Sortant : T_Vecteur := (0 .. N - 1 => 0.0);
-        S1, S2    : Integer;
+        S1, S2     : Integer;
     begin
 
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
@@ -170,7 +170,7 @@ package body Matrice_Pleine is
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2, N);
             Nb_Sortant (S1) := Nb_Sortant (S1) + 1.0;
-            H (S1, S2)     := 1.0;
+            H (S1, S2)      := 1.0;
 
         end loop;
 
