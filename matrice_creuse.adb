@@ -13,6 +13,9 @@ package body matrice_creuse is
     package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
     use Float_IO;
 
+    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
+    use Float_IO;
+
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
        (T_Cellule, T_Vecteur_Creux);
@@ -58,6 +61,25 @@ package body matrice_creuse is
         aux (V);
     end Modifier;
 
+
+    function Composante_Recursif (V : in T_Vecteur_Creux ; Indice : in Integer) return T_Reel is
+    begin
+
+        if (V = Null) then
+            return(0.0);
+
+        elsif (Indice < V.Indice) then
+            return(0.0);
+
+        elsif Indice = V.Indice then
+            return(V.Valeur);
+
+        else
+            return(Composante_Recursif(V.Suivant, Indice));
+
+        end if;
+    end Composante_Recursif;
+
     ------------------------------------------------------- Fonctions de T_Vecteur ----------------------------------------------------------------------------------------
 
     --Norme au carré de la différence de deux vecteurs
@@ -73,10 +95,11 @@ package body matrice_creuse is
     --------------------------------------------------------------- Fonction de T_Matrice_Creuse --------------------------------------------------------------------------------
 
     -- produit vecteur * (matrice + ((1-alpha)/N)*eeT ou e est un vecteur de taille N rempli de 1)
-    procedure produit
-       (V : in out T_Vecteur; M : in T_Matrice_Creuse; alpha : in T_Reel;
-        N : in     Integer)
+    function produit
+       (V : in T_Vecteur; M : in T_Matrice_Creuse; alpha : in T_Reel;
+        N : in Integer) return T_Vecteur
     is
+        U : T_Vecteur(0..N-1);
         S       : T_Reel;
         J       : Integer;
         J_pred  : Integer;
@@ -96,17 +119,17 @@ package body matrice_creuse is
                     J_pred := J;
                     J      := Courant.Indice;
                     --On modifie J_pred si la première case est un 0 pour éviter que le produit soit faux
-                    if J /= 0 and J_pred = 0 and M(I).Valeur = 0.0 then
+                    if J /= 0 and J_pred = 0 and M (I).Valeur = 0.0 then
                         J_pred := J_pred - 1;
                     end if;
 
                     --on fait la somme des termes vides qui valent en fait (1-alpha)/N
                     for K in (J_pred + 1) .. (J - 1) loop
+
                         S := S + V (K) * Dump;
                     end loop;
                     --on ajoute le terme existant
-                    S := S + V (J) * (Courant.Valeur + Dump);
-
+                    S := S + V(J) * (Courant.Valeur + Dump);
                     --on vérifie si on est pas a la fin des valeurs
                     if Courant.Suivant = null then
                         Vide := True;
@@ -129,9 +152,9 @@ package body matrice_creuse is
                 end loop;
             end if;
 
-            V(I) := S;
+            V (I) := S;
         end loop;
-
+        Put ("Produit terminé ");
     end produit;
 
     -- Produit d'une matrice par un réel
@@ -284,6 +307,7 @@ package body matrice_creuse is
 
         while Exit_Flag = 0 loop
             Temp := Pi;
+            Put ("CpPreProduit ");
             produit (Pi, G, Alpha, N);
             Iter := Iter + 1;
 
