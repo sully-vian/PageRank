@@ -30,12 +30,16 @@ package Matrice_Creuse is
    procedure Modifier
      (V : in out T_Vecteur_Creux; Indice : in Integer; Valeur : in T_Reel);
 
+    function Composante_Recursif (V : in T_Vecteur_Creux ; Indice : in Integer) return T_Reel;
+
 
    --------------------------------------------------------------FONCTION DE T_Vecteur ET T_Matrice_Creuse------------------------------------------
 
    function Norme2Diff (V1, V2 : in T_Vecteur) return T_Reel;
 
-   procedure produit (V : in out T_Vecteur; M : in T_Matrice_Creuse; Alpha : in T_Reel; N : in Integer);
+       function produit
+       (V : in T_Vecteur; M : in T_Matrice_Creuse; alpha : in T_Reel;
+        N : in     Integer) return T_Vecteur;
 
    procedure affine_creux
      (A : in out T_Matrice_Creuse; b : in T_Reel; N : Integer);
