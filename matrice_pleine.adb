@@ -95,7 +95,7 @@ package body Matrice_Pleine is
         for I in 0 .. N - 1 loop
             -- Vérification de la nullité de la ligne
             J := 0;
-            while J < N loop
+            while (J < N) loop
                 if (H (I, J) = 0.0) then
                     J := J + 1;
                 else
