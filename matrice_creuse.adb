@@ -10,6 +10,9 @@ package body matrice_creuse is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
+    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
+    use Float_IO;
+
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
        (T_Cellule, T_Vecteur_Creux);
@@ -93,12 +96,12 @@ package body matrice_creuse is
                     J_pred := J;
                     J      := Courant.Indice;
                     --On modifie J_pred si la première case est un 0 pour éviter que le produit soit faux
-                    if J /= 0 and J_pred = 0 and M (I).Valeur = 0.0 then
+                    if J /= 0 and J_pred = 0 and M(I).Valeur = 0.0 then
                         J_pred := J_pred - 1;
                     end if;
+
                     --on fait la somme des termes vides qui valent en fait (1-alpha)/N
                     for K in (J_pred + 1) .. (J - 1) loop
-
                         S := S + V (K) * Dump;
                     end loop;
                     --on ajoute le terme existant
@@ -126,9 +129,9 @@ package body matrice_creuse is
                 end loop;
             end if;
 
-            V (I) := S;
+            V(I) := S;
         end loop;
-        Put ("Produit terminé ");
+
     end produit;
 
     -- Produit d'une matrice par un réel
@@ -237,6 +240,7 @@ package body matrice_creuse is
         end loop;
         Put ("Cp1 ");
 
+
         for I in 0 .. N - 1 loop
             Courant := G (I);
             while Courant /= null loop
@@ -276,9 +280,10 @@ package body matrice_creuse is
         Pi := (others => 1.0 / T_Reel (N));
 
         --Calculs successifs des poids
+
+
         while Exit_Flag = 0 loop
             Temp := Pi;
-            Put ("CpPreProduit ");
             produit (Pi, G, Alpha, N);
             Iter := Iter + 1;
 
