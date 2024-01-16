@@ -96,7 +96,7 @@ package body matrice_creuse is
                     if J /= 0 and J_pred = 0 and M (I).Valeur = 0.0 then
                         J_pred := J_pred - 1;
                     end if;
-                    --on fait la somme des termes vides qui valent en fait (1-alpha)/
+                    --on fait la somme des termes vides qui valent en fait (1-alpha)/N
                     for K in (J_pred + 1) .. (J - 1) loop
 
                         S := S + V (K) * Dump;
