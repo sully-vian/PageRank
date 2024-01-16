@@ -110,13 +110,14 @@ procedure PageRank is -- et pas Pied_Pied
 
                     when 'H' => -- traitement de l'option H affichage de l'aide et sortie
                         raise Afficher_Doc_Exception; -- levée de l'xception associée
-
                     when others => -- cas d'option inconnue
                         Afficher_Doc;
                         raise Arg_Option_Exception
                            with "Option inconnue : " & Argument (I);
 
                 end case;
+            else
+                raise Arg_Option_Exception with "Option inconnue : " & Argument (I);
             end if;
             I := I + 1;
         end loop;
@@ -239,8 +240,7 @@ begin
                with To_String (Nom_Fichier) &
                " est introuvable. Vérifiez son chemin d'accès.";
         when Data_Error
-           | Fichier_Format_Exception => -- pas d'entier trouvé, le fichier entré n'a pas le bon format
-            Afficher_Exemple_Graphe;
+           | Fichier_Format_Exception => -- pas d'entier trouvé, ou l'entier n'est pas positif strictement
             raise Fichier_Format_Exception
                with To_String (Nom_Fichier) & " est du mauvais format.";
     end;
