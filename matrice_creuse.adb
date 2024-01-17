@@ -10,9 +10,6 @@ package body matrice_creuse is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
-    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
-    use Float_IO;
-
 
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
@@ -100,7 +97,6 @@ package body matrice_creuse is
         U : T_Vecteur(0..N-1);
         S       : T_Reel;
         J       : Integer;
-        J_pred  : Integer;
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
         Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
@@ -310,7 +306,3 @@ package body matrice_creuse is
             Detruire (G(I));
         end loop;
         return Pi;
-
-    end Calcul_creux_aux;
-
-end matrice_creuse;
