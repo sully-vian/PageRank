@@ -10,7 +10,7 @@ package body Matrice_Pleine is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
-    -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
+    ---------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
     function Norme2 (V : in T_Vecteur) return T_Reel is
         S : T_Reel := 0.0;
@@ -30,7 +30,7 @@ package body Matrice_Pleine is
         return V3;
     end "-";
 
-    -- * -------------------- OPÉRATIONS SUR LES MATRICES --------------------
+    ---------------------- OPÉRATIONS SUR LES MATRICES --------------------
 
     function "+" (A, B : in T_Matrice) return T_Matrice is
         N : constant Integer := A'Length;
