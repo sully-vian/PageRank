@@ -9,10 +9,6 @@ procedure Test_Creuse is
     -- instanciation de Matrice_Pleine
     package Float_Matrice_Creuse is new Matrice_Creuse (Float);
     use Float_Matrice_Creuse;
-
-    package Float_IO is new Ada.Text_IO.Float_IO (Float);
-    use Float_IO;
-
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
@@ -26,7 +22,7 @@ procedure Test_Creuse is
         pragma Assert (Norme2Diff(V3,V2) - 25.0 < 0.01);
     end Test_Norme2Diff;
 
-    Procedure Verif_produit(V : in out T_vecteur; M : in out T_Matrice_Creuse; N : in Integer) is 
+    Procedure Verif_produit_affine(V : in out T_vecteur; M : in out T_Matrice_Creuse; N : in Integer) is 
     begin
         Initialiser(M(0));
         Initialiser(M(1));
@@ -39,7 +35,14 @@ procedure Test_Creuse is
         pragma Assert (V(0) - 3.0 < 0.01);
         pragma Assert (V(1) - 6.0 < 0.01);
         pragma Assert (V(2) - 6.0 < 0.01);
-    end Verif_Produit;
+
+        affine_creux(M,2.0,3);
+        pragma Assert (Composante_Recursif(M(0),1) - 4.0 < 0.01);
+        pragma Assert (Composante_Recursif(M(1),2) - 6.0 < 0.01);
+        pragma Assert (Composante_Recursif(M(2),2) - 10.0 < 0.01);
+
+    end Verif_Produit_affine;
+
 
 
     V : T_Vecteur(0..2) := (1.0,1.0,1.0);
@@ -47,7 +50,8 @@ procedure Test_Creuse is
 begin
 
     Test_Norme2Diff;
-    Verif_Produit(V,M,3);
+    Verif_produit_affine(V,M,3);
+
 
 
 end Test_Creuse;
