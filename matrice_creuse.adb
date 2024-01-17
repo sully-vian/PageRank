@@ -138,7 +138,6 @@ package body matrice_creuse is
 
             U(I) := U(I) + S;
         end loop;
-        Put ("Produit terminé ");
         return(U);
 
     end produit;
@@ -295,6 +294,7 @@ package body matrice_creuse is
 
             --Vérifier les cas d'arret
             if Iter > Max_Iter then
+
                 Exit_Flag := 1;
             elsif Eps /= 0.0 then
                 if Norme2Diff (Pi, Temp) < Eps**2 then
@@ -302,7 +302,13 @@ package body matrice_creuse is
                 end if;
             end if;
         end loop;
+
         for I in 0 .. N - 1 loop
             Detruire (G(I));
         end loop;
-        return Pi;
+
+        return(Pi);
+
+    end Calcul_creux_aux;
+
+end matrice_creuse;
