@@ -1,6 +1,6 @@
-adc = gnatmake -gnatwa -gnata -g
+adc = gnatmake -f -gnatwa -gnata -g
 
-pagerank: # clean puis compile projet
+main: # clean puis compile projet
 	gnatclean pagerank
 	$(adc) pagerank
 
@@ -28,8 +28,9 @@ clean: # nettoie tout (lojik)
 	rm -f *.pr
 	rm -f *.prw
 
-presentation: # compile, lance l'exemple et affiche les résultats
-	make pagerank
+demo: # compile, lance l'exemple et affiche les résultats
+	clear
+	make main
 	./pagerank -P exemple-fichier.txt
 	cat output.pr
 	cat output.prw

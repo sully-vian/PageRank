@@ -12,7 +12,7 @@ package body PageRank_Doc is
     procedure Afficher_Generalites is
     begin
         New_Line;
-        Put_Line ("----------| GÉNÉRALITÉS |----------");
+        Put_Indent ("----------| GÉNÉRALITÉS |----------");
         New_Line;
         Put_Line
            ("Ce programme permet de calculer la ""popularité"" de nœuds dans un graphe");
@@ -97,7 +97,7 @@ package body PageRank_Doc is
     procedure Afficher_Options_Doc is
     begin
         New_Line;
-        Put_Line ("----------| OPTIONS |----------");
+        Put_Indent ("----------| OPTIONS |----------");
         New_Line;
         Afficher_A_Doc;
         New_Line;
@@ -117,7 +117,7 @@ package body PageRank_Doc is
     procedure Afficher_Exemples is
     begin
         New_Line;
-        Put_Line ("----------| EXEMPLES D'UTILISATION |----------");
+        Put_Indent ("----------| EXEMPLES D'UTILISATION |----------");
         New_Line;
         Put_Line ("Exemple 1");
         Put_Indent ("> ./pagerank sujet.net");
@@ -192,7 +192,7 @@ package body PageRank_Doc is
 
     procedure Afficher_Exemple_Graphe is
     begin
-        Put_Line ("----------| EXEMPLE DE Graphe |----------");
+        Put_Indent ("----------| EXEMPLE DE Graphe |----------");
         New_Line;
         Put_Line ("6");
         Put_Line ("0 1");
@@ -226,6 +226,10 @@ package body PageRank_Doc is
 
     procedure Afficher_Doc is
     begin
+        New_Line;
+        Put_Indent ("-------------------------------------------------");
+        Put_Indent ("| Application PageRank - Documentation complète |");
+        Put_Indent ("-------------------------------------------------");
         Afficher_Generalites;
         New_Line;
         Afficher_Options_Doc;
