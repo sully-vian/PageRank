@@ -13,8 +13,6 @@ package body matrice_creuse is
     package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
     use Float_IO;
 
-    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
-    use Float_IO;
 
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
@@ -152,8 +150,9 @@ package body matrice_creuse is
                 end loop;
             end if;
 
-            V (I) := S;
+            U(I) := S;
         end loop;
+        return(U);
         Put ("Produit terminé ");
     end produit;
 
@@ -308,7 +307,7 @@ package body matrice_creuse is
         while Exit_Flag = 0 loop
             Temp := Pi;
             Put ("CpPreProduit ");
-            produit (Pi, G, Alpha, N);
+            Pi := produit (Pi, G, Alpha, N);
             Iter := Iter + 1;
 
             --Vérifier les cas d'arret
