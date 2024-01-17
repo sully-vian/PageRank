@@ -2,129 +2,213 @@ with Ada.Text_IO;           use Ada.Text_IO;
 with PageRank_Doc;          use PageRank_Doc;
 with PageRank_Exceptions;   use PageRank_Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Unchecked_Deallocation;
 
-package body Matrice_Pleine is
+package body matrice_creuse is
 
     -- Instanciation de Text_IO pour lire des entiers
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
-    -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
+    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
+    use Float_IO;
 
-    function Norme2 (V : in T_Vecteur) return T_Reel is
+
+    ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
+    procedure Free is new Ada.Unchecked_Deallocation
+       (T_Cellule, T_Vecteur_Creux);
+
+    --Fonction pour initialiser
+    procedure Initialiser (V : out T_Vecteur_Creux) is
+    begin
+        V := null;
+    end Initialiser;
+
+    --Fonction pour détruire un pointeur
+    procedure Detruire (V : in out T_Vecteur_Creux) is
+    begin
+        if V /= null then
+            Detruire (V.Suivant);
+        end if;
+        Free (V);
+
+    end Detruire;
+
+    --Fonction pour ajouter une valeur donnée a un indice donnée (ou modifier une valeur si l'indice est déja dans le vecteur creux)
+    procedure Modifier
+       (V : in out T_Vecteur_Creux; Indice : in Integer; Valeur : in T_Reel)
+    is
+
+        V_Temp : T_Vecteur_Creux;
+
+        procedure aux (V : in out T_Vecteur_Creux) is
+        begin
+            if V = null then
+                V := new T_Cellule'(Indice, Valeur, null);
+            elsif V.all.Indice = Indice then
+                V.all.Valeur := Valeur;
+            elsif V.all.Indice < Indice then
+                aux (V.all.Suivant);
+            else
+                V_Temp := V;
+                V      := new T_Cellule'(Indice, Valeur, V_Temp);
+            end if;
+            Detruire (V_Temp);
+        end aux;
+    begin
+        aux (V);
+    end Modifier;
+
+
+    function Composante_Recursif (V : in T_Vecteur_Creux ; Indice : in Integer) return T_Reel is
+    begin
+
+        if (V = Null) then
+            return(0.0);
+
+        elsif (Indice < V.Indice) then
+            return(0.0);
+
+        elsif Indice = V.Indice then
+            return(V.Valeur);
+
+        else
+            return(Composante_Recursif(V.Suivant, Indice));
+
+        end if;
+    end Composante_Recursif;
+
+    ------------------------------------------------------- Fonctions de T_Vecteur ----------------------------------------------------------------------------------------
+
+    --Norme au carré de la différence de deux vecteurs
+    function Norme2Diff (V1, V2 : in T_Vecteur) return T_Reel is
         S : T_Reel := 0.0;
     begin
-        for I in V'Range loop
-            S := S + V (I) * V (I);
+        for I in V1'Range loop
+            S := S + ((V1 (I) - V2 (I)) * (V1 (I) - V2 (I)));
         end loop;
         return S;
-    end Norme2;
+    end Norme2Diff;
 
-    function "-" (V1, V2 : in T_Vecteur) return T_Vecteur is
-        V3 : T_Vecteur (V1'Range);
-    begin
-        for I in V1'Range loop
-            V3 (I) := V1 (I) - V2 (I);
-        end loop;
-        return V3;
-    end "-";
+    --------------------------------------------------------------- Fonction de T_Matrice_Creuse --------------------------------------------------------------------------------
 
-    -- * -------------------- OPÉRATIONS SUR LES MATRICES --------------------
-
-    function "+" (A, B : in T_Matrice) return T_Matrice is
-        N : constant Integer := A'Length;
-        C : T_Matrice (0 .. N - 1, 0 .. N - 1);
-    begin
-        for I in 0 .. N - 1 loop
-            for J in 0 .. N - 1 loop
-                C (I, J) := A (I, J) + B (I, J);
-            end loop;
-        end loop;
-        return C;
-    end "+";
-
-    function "*" (A, B : in T_Matrice) return T_Matrice is
-        N : constant Integer := A'Length;
-        C : T_Matrice        := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+    -- produit vecteur * (matrice + ((1-alpha)/N)*eeT ou e est un vecteur de taille N rempli de 1)
+    function produit
+       (V : in T_Vecteur; M : in T_Matrice_Creuse; alpha : in T_Reel;
+        N : in Integer) return T_Vecteur
+    is
+        U : T_Vecteur(0..N-1);
+        S       : T_Reel;
+        J       : Integer;
+        J_pred  : Integer;
+        Courant : T_Vecteur_Creux;
+        Vide    : Boolean;
+        Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
     begin
         for I in 0 .. N - 1 loop
-            for J in 0 .. N - 1 loop
-                for K in 0 .. N - 1 loop
-                    C (I, J) := C (I, J) + A (I, K) * B (K, J);
+            S       := 0.0;
+            Courant := M (I);
+            Vide    := False;
+            J       := 0;
+
+            if Courant /= null then
+                loop
+
+                    J_pred := J;
+                    J      := Courant.Indice;
+                    --On modifie J_pred si la première case est un 0 pour éviter que le produit soit faux
+                    if J /= 0 and J_pred = 0 and M (I).Valeur = 0.0 then
+                        J_pred := J_pred - 1;
+                    end if;
+
+                    --on fait la somme des termes vides qui valent en fait (1-alpha)/N
+                    for K in (J_pred + 1) .. (J - 1) loop
+
+                        S := S + V (K) * Dump;
+                    end loop;
+                    --on ajoute le terme existant
+                    S := S + V(J) * (Courant.Valeur + Dump);
+                    --on vérifie si on est pas a la fin des valeurs
+                    if Courant.Suivant = null then
+                        Vide := True;
+                    else
+                        Courant := Courant.Suivant;
+                    end if;
+                    exit when Vide;
                 end loop;
-            end loop;
-        end loop;
-        return C;
-    end "*";
+                -- on somme les "zéros" se trouvant après la dernière valeur non nulle
+                if J < N - 1 then
+                    for K in J + 1 .. (N - 1) loop
+                        S := S + V (K) * Dump;
+                    end loop;
 
-    function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice is
-        N : constant Integer := A'Length;
-        C : T_Matrice (0 .. N - 1, 0 .. N - 1);
-    begin
-        for I in 0 .. N - 1 loop
-            for J in 0 .. N - 1 loop
-                C (I, J) := A (I, J) * x;
-            end loop;
-        end loop;
-        return C;
-    end "*";
-
-    -- * -------------------- OPÉRATIONS TRANSVERSES --------------------
-
-    function "*" (V : T_Vecteur; M : T_Matrice) return T_Vecteur is
-        U : T_Vecteur (V'Range);
-        S : T_Reel;
-    begin
-        for I in V'Range loop
-            S := 0.0;
-            for J in V'Range loop
-                S := S + V (J) * M (J, I);
-            end loop;
-            U (I) := S;
-        end loop;
-        return U;
-    end "*";
-
-    -- * -------------------- OPÉRATIONS DU CALCUL DE PAGERANK --------------------
-
-    function Modif_1 (H : in T_Matrice) return T_Matrice is
-        N : constant Integer := H'Length;
-        S : T_Matrice        := H;
-        J : Integer;
-
-    begin
-        for I in 0 .. N - 1 loop
-            -- Vérification de la nullité de la ligne
-            J := 0;
-            while (J < N) loop
-                if (H (I, J) = 0.0) then
-                    J := J + 1;
-                else
-                    J := N + 1;
                 end if;
-            end loop;
-
-            if (J = N) then -- Si la ligne est nulle,
-                for J in 0 .. N - 1 loop -- on la remplace
-                    S (I, J) := 1.0 / T_Reel (N);
+            else
+                --si la colonne est nulle on fait directement la somme
+                for K in 0 .. N - 1 loop
+                    S := S + V (K) * Dump;
                 end loop;
             end if;
+
+            U(I) := S;
         end loop;
-        return S;
-    end Modif_1;
+        return(U);
+        Put ("Produit terminé ");
+    end produit;
 
-    function Modif_2 (S : in T_Matrice; Alpha : in T_Reel) return T_Matrice is
-        N : constant Integer   := S'Length;
-        E : constant T_Matrice := (0 .. N - 1 => (0 .. N - 1 => 1.0));
-        G : T_Matrice (0 .. N - 1, 0 .. N - 1);
+    -- Produit d'une matrice par un réel
+    procedure affine_creux
+       (A : in out T_Matrice_Creuse; b : in T_Reel; N : Integer)
+    is
+        Courant : T_Vecteur_Creux;
     begin
+        for I in 0 .. N - 1 loop
+            Courant := A (I);
+            while (Courant /= null) and then (Courant.Suivant /= null) loop
+                Courant.Valeur := b * Courant.Valeur;
+                Courant        := Courant.Suivant;
+            end loop;
+            if Courant /= null then
+                Courant.Valeur := b * Courant.Valeur;
+            end if;
+        end loop;
+    end affine_creux;
 
-        -- Calcul de G
-        G := Alpha * S + ((1.0 - Alpha) / T_Reel (N)) * E;
+    -- Construit alpha * S (le reste de l'expression de G étant présente dans la fonction produit)
+    procedure Construction_G_creux
+       (G : in out T_Matrice_Creuse; Alpha : T_Reel; Nom_Fichier : in String;
+        N :        Integer)
+    is
+        Ligne_vide : T_Vecteur (0 .. N - 1);
+        Courant    : T_Vecteur_Creux;
+    begin
+        -- on appelle extraire pour obtenir H
+        Extraire (G, Nom_Fichier, N);
+        Ligne_vide := (others => 1.0);
+        -- On parcourt H une première fois pour savoir quelle ligne sont vide
+        for I in 0 .. N - 1 loop
+            Courant := G (I);
+            while (Courant /= null) loop
+                if Courant.Valeur /= 0.0 then
+                    Ligne_vide (Courant.Indice) := 0.0;
+                end if;
+                Courant := Courant.Suivant;
+            end loop;
+        end loop;
+        -- On reparcourt pour remplir les lignes Vides
+        for I in 0 .. N - 1 loop
+            Courant := G (I);
+            while (Courant /= null) loop
+                if Ligne_vide (Courant.Indice) = 1.0 then
+                    Courant.Valeur := (1.0 / T_Reel (N));
+                end if;
+                Courant := Courant.Suivant;
+            end loop;
+        end loop;
+        affine_creux (G, Alpha, N);
+    end Construction_G_creux;
 
-        return G;
-    end Modif_2;
-
+    -- Prend une String composée de deux entier (un arc) et renvoie les deux entiers
     procedure Extraire_Arc
        (Arc : in String; S1, S2 : out Integer; N : in Integer)
     is
@@ -137,30 +221,33 @@ package body Matrice_Pleine is
         if (S1 >= N) or else (S2 >= N) or else (S1 < 0) or else (S2 < 0) then
             raise Constraint_Error;
         end if;
+
     exception
+
         when Data_Error | Fichier_Format_Exception => -- Format invalide
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with Arc & " est du mauvais format pour représenter un noeud.";
+               with Arc &
+               " est du mauvais format pour représenter un noeud.";
 
         when Constraint_Error => -- noeuds dans le mauvais intervalle
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
                with Arc & " l'indice des noeuds est invalide.";
+
     end Extraire_Arc;
 
-    function Extraire
-       (Nom_Fichier : in String; N : in Integer) return T_Matrice
+    --Construit la matrice H a partir du fichier .net
+    procedure Extraire
+       (G : out T_Matrice_Creuse; Nom_Fichier : in String; N : in Integer)
     is
-        Fichier    : File_Type;
-        Ligne      : Unbounded_String;
-        H          : T_Matrice := (0 .. N - 1 => (0 .. (N - 1) => 0.0));
-        Nb_Sortant : T_Vecteur := (0 .. N - 1 => 0.0);
-        S1, S2     : Integer;
+        Fichier   : File_Type;
+        Ligne     : Unbounded_String;
+        S1, S2    : Integer;
+        Par_Ligne : T_Vecteur (0 .. N - 1) := (others => 0.0);
+        Courant   : T_Vecteur_Creux;
     begin
-
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
-
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
         Ligne := To_Unbounded_String (Get_Line (File => Fichier));
 
@@ -169,87 +256,70 @@ package body Matrice_Pleine is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2, N);
-            Nb_Sortant (S1) := Nb_Sortant (S1) + 1.0;
-            H (S1, S2)      := 1.0;
+            Modifier (G (S2), S1, 1.0);
+            Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
+
+        end loop;
+
+
+        for I in 0 .. N - 1 loop
+            Courant := G (I);
+            while Courant /= null loop
+                Courant.Valeur := Courant.Valeur / Par_Ligne (Courant.Indice);
+                Courant        := Courant.Suivant;
+            end loop;
 
         end loop;
 
         Close (Fichier);
 
-        -- Remplacement des arcs par leur poids normalisé
-        -- on obtent une matrice (presque) stochastique
-        for I in 0 .. N - 1 loop
-            if (Nb_Sortant (I) /= 0.0) then
-                for J in 0 .. N - 1 loop
-                    H (I, J) := H (I, J) / Nb_Sortant (I);
-                end loop;
-            end if;
-        end loop;
-
-        return H;
-
     end Extraire;
 
-    function ExposantRapide (A : in T_Matrice; K : in Integer) return T_Matrice
-    is
-        N    : constant Integer := A'Length;
-        B, C : T_Matrice        := (0 .. N - 1 => (0 .. N - 1 => 0.0));
-    begin
-        if (K = 1) then
-            return A;
-        elsif (K mod 2 = 0) then
-            B := ExposantRapide (A, K / 2);
-            return B * B;
-        else
-            B := ExposantRapide (A, (K - 1) / 2);
-            C := B * B;
-            return A * C;
-        end if;
-    end ExposantRapide;
-
-    -- Calcule le PageRank
-    function Calcul_Plein
+    -- Fonction qui renvoie en sortie le vecteur résultat
+    function calcul_creux
        (Nom_Fichier : in String; N, Max_Iter : in Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur
+
     is
-        Exit_Flag            : Integer := 0;
-        Iter                 : Integer := 0;
-        H, S, G, GPuissanceK : T_Matrice (0 .. N - 1, 0 .. N - 1);
-        Pi, Temp             : T_Vecteur (0 .. N - 1);
+        G : T_Matrice_Creuse (0 .. N - 1);
     begin
+        Construction_G_creux (G, Alpha, Nom_Fichier, N);
+        return (Calcul_creux_aux (G, N, Max_Iter, Alpha, Eps));
+    end calcul_creux;
 
-        -- Calcul de G
-        H := Extraire (Nom_Fichier, N);
-        S := Modif_1 (H);
-        G := Modif_2 (S, Alpha);
-
-        -- Initialisation de Pi
+    --Fonction auxilliaire qui permet d'éviter d'avoir trop de vecteur de trop grosse taille ouvert (285000 pour linux26) en meme temps
+    function Calcul_creux_aux
+       (G          : in out T_Matrice_Creuse; N, Max_Iter : in Integer;
+        Alpha, Eps : in     T_Reel) return T_Vecteur
+    is
+        Exit_Flag : Integer := 0;
+        Iter      : Integer := 0;
+        Pi, Temp  : T_Vecteur (0 .. N - 1);
+    begin
         Pi := (others => 1.0 / T_Reel (N));
 
-        if (Eps > 0.0) then
-            -- Calculs successifs des poids
-            while (Exit_Flag = 0) loop
-                Temp := Pi;
-                Pi   := Pi * G;
-                Iter := Iter + 1;
+        --Calculs successifs des poids
 
-                -- Vérifier les cas d'arret
-                if (Iter >= Max_Iter) then
-                    Exit_Flag := 1;
-                elsif (Norme2 (Pi - Temp) < Eps**2) then
+
+        while Exit_Flag = 0 loop
+            Temp := Pi;
+            Pi := produit (Pi, G, Alpha, N);
+            Iter := Iter + 1;
+
+            --Vérifier les cas d'arret
+            if Iter > Max_Iter then
+                Exit_Flag := 1;
+            elsif Eps /= 0.0 then
+                if Norme2Diff (Pi, Temp) < Eps**2 then
                     Exit_Flag := 2;
                 end if;
-
-            end loop;
-
-        else
-            -- calcul de Pi par exponentiation rapide de G (on connaît déjà le nombre exact d'itérations)
-            GPuissanceK := ExposantRapide (G, Max_Iter);
-            Pi          := Pi * GPuissanceK;
-        end if;
-
+            end if;
+        end loop;
+        for I in 0 .. N - 1 loop
+            Detruire (G (I));
+        end loop;
         return Pi;
 
-    end Calcul_Plein;
+    end Calcul_creux_aux;
 
-end Matrice_Pleine;
+end matrice_creuse;
