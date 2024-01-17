@@ -104,30 +104,29 @@ package body matrice_creuse is
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
         Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
+        Dump2 : T_Reel := 0.0;
     begin
+        for I in 0..N-1 loop
+            Dump2 := Dump2 + Dump*V(I);
+        end loop;
+
+
+        For I in 0..N-1 loop
+            U(I) := Dump2;
+        end loop;
+
+
         for I in 0 .. N - 1 loop
             S       := 0.0;
-            Courant := M (I);
+            Courant := M(I);
             Vide    := False;
             J       := 0;
 
             if Courant /= null then
                 loop
 
-                    J_pred := J;
-                    J      := Courant.Indice;
-                    --On modifie J_pred si la première case est un 0 pour éviter que le produit soit faux
-                    if J /= 0 and J_pred = 0 and M (I).Valeur = 0.0 then
-                        J_pred := J_pred - 1;
-                    end if;
+                    S := S + V(J) * (Courant.Valeur);
 
-                    --on fait la somme des termes vides qui valent en fait (1-alpha)/N
-                    for K in (J_pred + 1) .. (J - 1) loop
-
-                        S := S + V (K) * Dump;
-                    end loop;
-                    --on ajoute le terme existant
-                    S := S + V(J) * (Courant.Valeur + Dump);
                     --on vérifie si on est pas a la fin des valeurs
                     if Courant.Suivant = null then
                         Vide := True;
@@ -136,24 +135,16 @@ package body matrice_creuse is
                     end if;
                     exit when Vide;
                 end loop;
-                -- on somme les "zéros" se trouvant après la dernière valeur non nulle
-                if J < N - 1 then
-                    for K in J + 1 .. (N - 1) loop
-                        S := S + V (K) * Dump;
-                    end loop;
 
-                end if;
             else
-                --si la colonne est nulle on fait directement la somme
-                for K in 0 .. N - 1 loop
-                    S := S + V (K) * Dump;
-                end loop;
+                S := 0.0;
             end if;
 
-            U(I) := S;
+            U(I) := U(I) + S;
         end loop;
-        return(U);
         Put ("Produit terminé ");
+        return(U);
+
     end produit;
 
     -- Produit d'une matrice par un réel
@@ -260,7 +251,6 @@ package body matrice_creuse is
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
 
         end loop;
-        Put ("Cp1 ");
 
 
         for I in 0 .. N - 1 loop
@@ -285,7 +275,6 @@ package body matrice_creuse is
         G : T_Matrice_Creuse (0 .. N - 1);
     begin
         Construction_G_creux (G, Alpha, Nom_Fichier, N);
-        Put ("Cp2 ");
         return (Calcul_creux_aux (G, N, Max_Iter, Alpha, Eps));
     end calcul_creux;
 
@@ -298,7 +287,6 @@ package body matrice_creuse is
         Iter      : Integer := 0;
         Pi, Temp  : T_Vecteur (0 .. N - 1);
     begin
-        Put ("Cp3 ");
         Pi := (others => 1.0 / T_Reel (N));
 
         --Calculs successifs des poids
@@ -306,7 +294,6 @@ package body matrice_creuse is
 
         while Exit_Flag = 0 loop
             Temp := Pi;
-            Put ("CpPreProduit ");
             Pi := produit (Pi, G, Alpha, N);
             Iter := Iter + 1;
 
@@ -320,7 +307,7 @@ package body matrice_creuse is
             end if;
         end loop;
         for I in 0 .. N - 1 loop
-            Detruire (G (I));
+            Detruire (G(I));
         end loop;
         return Pi;
 
