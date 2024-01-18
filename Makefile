@@ -24,6 +24,43 @@ exemple: # compile, lance l'exemple et affiche les résultats
 	@echo "output.prw"
 	@cat output.prw
 
+worm: # compile, lance l'exemple et affiche les résultats
+	clear
+	make main
+	@echo ""
+
+	@echo "          -----| Worm - Matrice Creuse |-----"
+	./pagerank worm.net
+	@echo "output.pr"
+	@head output.pr
+	@echo "..."
+	@echo "output.prw"
+	@head output.prw
+	@echo "..."
+	@echo ""
+
+	@echo "          -----| Worm - Matrice Pleine |-----"
+	./pagerank -P worm.net
+	@echo "output.pr"
+	@head output.pr
+	@echo "..."
+	@echo "output.prw"
+	@head output.prw
+	@echo "..."
+
+brainlinks: # compile, lance l'exemple et affiche les résultats
+	clear
+	make main
+	@echo ""
+
+	@echo "          -----| Brainlinks - Matrice Creuse |-----"
+	./pagerank brainlinks.net
+	@echo "output.pr"
+	@head output.pr
+	@echo "output.prw"
+	@head output.prw
+	@echo ""
+
 make robustesse:
 	clear
 	make main
