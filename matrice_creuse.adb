@@ -10,8 +10,6 @@ package body matrice_creuse is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
-    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
-    use Float_IO;
 
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
@@ -101,21 +99,23 @@ package body matrice_creuse is
     --      Courant : T_Vecteur_Creux;
     --      Vide    : Boolean;
     --      Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
-    --      Dump2 : T_Reel := 0.0;
+    --      Sommepi : T_Reel := 0.0;
     --  begin
     --      for I in 0..N-1 loop
-    --          Dump2 := Dump2 + Dump*V(I);
+    --          Sommepi := Sommepi + V(I);
     --      end loop;
 
-    --      For I in 0..N-1 loop
-    --          U(I) := Dump2;
+    --      Sommepi := Sommepi*Dump;
+
+    --      for I in 0..N-1 loop
+    --          U(I) := Sommepi;
     --      end loop;
 
     --      for I in 0 .. N - 1 loop
     --          S       := 0.0;
     --          Courant := M(I);
     --          Vide    := False;
-    --          J       := 0;
+    --          J       := Courant.Indice;
 
     --          if Courant /= null then
     --              loop
@@ -151,7 +151,7 @@ package body matrice_creuse is
         J_pred  : Integer;
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
-        Dump    : T_Reel := ((1.0 - alpha) / T_Reel (N));
+        Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
     begin
         for I in 0 .. N - 1 loop
             S       := 0.0;
@@ -230,8 +230,6 @@ package body matrice_creuse is
     is
         Ligne_Vide     : T_Vecteur (0 .. N - 1);
         Courant        : T_Vecteur_Creux;
-        Ligne_Est_Vide : T_Vecteur (0 .. N - 1);
-        Iter           : Integer := 0;
 
     begin
         -- on appelle extraire pour obtenir H
@@ -278,12 +276,14 @@ package body matrice_creuse is
         when Data_Error | Fichier_Format_Exception => -- Format invalide
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with Arc & " est du mauvais format pour représenter un noeud.";
+               with """" & Arc & """" &
+               " est du mauvais format pour représenter un arc. ""./pagerank -H"" vous affichera la documentation complète de l'application PageRank.";
 
         when Constraint_Error => -- noeuds dans le mauvais intervalle
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with Arc & " l'indice des noeuds est invalide.";
+               with """" & Arc & """" &
+               " est un arc dont l'indice des noeuds est invalide. ""./pagerank -H"" vous affichera la documentation complète de l'application PageRank.";
 
     end Extraire_Arc;
 
