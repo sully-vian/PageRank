@@ -2,7 +2,6 @@ with Ada.Text_IO;           use Ada.Text_IO;
 with PageRank_Doc;          use PageRank_Doc;
 with PageRank_Exceptions;   use PageRank_Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Ada.Float_Text_IO;     use Ada.Float_Text_IO;
 with Ada.Unchecked_Deallocation;
 
 package body matrice_creuse is
@@ -11,6 +10,8 @@ package body matrice_creuse is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
+    package Float_IO is new Ada.Text_IO.Float_IO (T_Reel);
+    use Float_IO;
 
     ----------------------------------------------------- Fonctions de T_Vecteur_Creux ----------------------------------------------------------------------------------------
     procedure Free is new Ada.Unchecked_Deallocation
@@ -26,7 +27,7 @@ package body matrice_creuse is
     procedure Detruire (V : in out T_Vecteur_Creux) is
     begin
         if V /= null then
-            Detruire(V.Suivant);
+            Detruire (V.Suivant);
         end if;
         Free (V);
 
@@ -90,42 +91,94 @@ package body matrice_creuse is
 
     --------------------------------------------------------------- Fonction de T_Matrice_Creuse --------------------------------------------------------------------------------
 
-    -- produit vecteur * (matrice + ((1-alpha)/N)*eeT ou e est un vecteur de taille N rempli de 1)
+    --  function produit
+    --     (V : in T_Vecteur; M : in T_Matrice_Creuse; alpha : in T_Reel;
+    --      N : in Integer) return T_Vecteur
+    --  is
+    --      U : T_Vecteur(0..N-1);
+    --      S       : T_Reel;
+    --      J       : Integer;
+    --      Courant : T_Vecteur_Creux;
+    --      Vide    : Boolean;
+    --      Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
+    --      Dump2 : T_Reel := 0.0;
+    --  begin
+    --      for I in 0..N-1 loop
+    --          Dump2 := Dump2 + Dump*V(I);
+    --      end loop;
+
+    --      For I in 0..N-1 loop
+    --          U(I) := Dump2;
+    --      end loop;
+
+    --      for I in 0 .. N - 1 loop
+    --          S       := 0.0;
+    --          Courant := M(I);
+    --          Vide    := False;
+    --          J       := 0;
+
+    --          if Courant /= null then
+    --              loop
+
+    --                  S := S + V(J) * (Courant.Valeur);
+
+    --                  --on vérifie si on est pas a la fin des valeurs
+    --                  if Courant.Suivant = null then
+    --                      Vide := True;
+    --                  else
+    --                      Courant := Courant.Suivant;
+    --                  end if;
+    --                  exit when Vide;
+    --              end loop;
+
+    --          else
+    --              S := 0.0;
+    --          end if;
+
+    --          U(I) := U(I) + S;
+    --      end loop;
+    --      return(U);
+
+    --  end produit;
+
     function produit
        (V : T_Vecteur; M : T_Matrice_Creuse; alpha : T_Reel; N : Integer)
         return T_Vecteur
     is
-        U : T_Vecteur(0..N-1);
+        U       : T_Vecteur (0 .. N - 1);
         S       : T_Reel;
         J       : Integer;
         J_pred  : Integer;
         Courant : T_Vecteur_Creux;
         Vide    : Boolean;
-        Dump    : constant T_Reel := ((1.0 - alpha) / T_Reel (N));
-        Dump2 : T_Reel := 0.0;
+        Dump    : T_Reel := ((1.0 - alpha) / T_Reel (N));
     begin
-        for I in 0..N-1 loop
-            Dump2 := Dump2 + Dump*V(I);
-        end loop;
-
-
-        For I in 0..N-1 loop
-            U(I) := Dump2;
-        end loop;
-
-
         for I in 0 .. N - 1 loop
             S       := 0.0;
             Courant := M (I);
             Vide    := False;
             J       := 0;
-            
-            if Courant /= Null then
+
+            if Courant /= null then
                 loop
 
-                    S := S + V(J) * (Courant.Valeur);
+                    J_pred := J;
+                    J      := Courant.Indice;
 
-                    --on vérifie si on est pas a la fin des valeurs
+                    if J /= 0 and J_pred = 0 and
+                       Composante_Recursif (M (I), 0) = 0.0
+                    then
+                        J_pred := J_pred - 1;
+                    end if;
+
+                    for K in (J_pred + 1) .. (J - 1) loop
+
+                        S := S + V (K) * Dump;
+
+                    end loop;
+
+                    S := S + V (J) * (Courant.Valeur + Dump);
+
                     if Courant.Suivant = null then
                         Vide := True;
                     else
@@ -133,17 +186,24 @@ package body matrice_creuse is
                     end if;
                     exit when Vide;
                 end loop;
+                if J < N - 1 then
+                    for K in J + 1 .. (N - 1) loop
+                        S := S + V (K) * Dump;
 
+                    end loop;
+
+                end if;
             else
-                S := 0.0;
+                for K in 0 .. N - 1 loop
+                    S := S + V (K) * Dump;
+                end loop;
             end if;
 
-            U(I) := U(I) + S;
+            U (I) := S;
         end loop;
-        return(U);
 
+        return (U);
     end produit;
-
 
     -- Produit d'une matrice par un réel
     procedure affine_creux
@@ -168,31 +228,33 @@ package body matrice_creuse is
        (G : in out T_Matrice_Creuse; Alpha : T_Reel; Nom_Fichier : in String;
         N :        Integer)
     is
-        Ligne_Vide : T_Vecteur (0 .. N - 1);
-        Courant    : T_Vecteur_Creux;
+        Ligne_Vide     : T_Vecteur (0 .. N - 1);
+        Courant        : T_Vecteur_Creux;
+        Ligne_Est_Vide : T_Vecteur (0 .. N - 1);
+        Iter           : Integer := 0;
+
     begin
         -- on appelle extraire pour obtenir H
         Extraire (G, Nom_Fichier, N);
         Ligne_Vide := (others => 1.0);
         -- On parcourt H une première fois pour savoir quelle ligne sont vide
         for I in 0 .. N - 1 loop
-            Courant := G(I);
+            Courant := G (I);
             while (Courant /= null) loop
                 if Courant.Valeur /= 0.0 then
-                    Ligne_vide (Courant.Indice) := 0.0;
+                    Ligne_Vide (Courant.Indice) := 0.0;
                 end if;
                 Courant := Courant.Suivant;
             end loop;
         end loop;
-        -- On reparcourt pour remplir les lignes Vides
+
+        --On reparcourt pour remplir les lignes Vides
         for I in 0 .. N - 1 loop
-            Courant := G (I);
-            while (Courant /= null) loop
-                if Ligne_vide (Courant.Indice) = 1.0 then
-                    Courant.Valeur := (1.0 / T_Reel (N));
-                end if;
-                Courant := Courant.Suivant;
-            end loop;
+            if Ligne_Vide (I) = 1.0 then
+                for J in 0 .. N - 1 loop
+                    Modifier (G (J), I, 1.0 / T_Reel (N));
+                end loop;
+            end if;
         end loop;
         affine_creux (G, Alpha, N);
     end Construction_G_creux;
@@ -244,7 +306,7 @@ package body matrice_creuse is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (File => Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2, N);
-            Modifier (G(S2), S1, 1.0);
+            Modifier (G (S2), S1, 1.0);
             Par_Ligne (S1) := Par_Ligne (S1) + 1.0;
 
         end loop;
@@ -271,12 +333,13 @@ package body matrice_creuse is
         G : T_Matrice_Creuse (0 .. N - 1);
     begin
         Construction_G_creux (G, Alpha, Nom_Fichier, N);
+
         return (Calcul_creux_aux (G, N, Max_Iter, Alpha, Eps));
     end calcul_creux;
 
     --Fonction auxilliaire qui permet d'éviter d'avoir trop de vecteur de trop grosse taille ouvert (285000 pour linux26) en meme temps
     function Calcul_creux_aux
-       (G : in out T_Matrice_Creuse; N : in Integer; Max_Iter : in out Integer;
+       (G          : in out T_Matrice_Creuse; N : in Integer; Max_Iter : in out Integer;
         Alpha, Eps : in     T_Reel) return T_Vecteur
     is
         Exit_Flag : Integer := 0;
@@ -288,9 +351,9 @@ package body matrice_creuse is
         --Calculs successifs des poids
 
         while Exit_Flag = 0 loop
-            Iter := Iter + 1;
             Temp := Pi;
             Pi   := produit (Pi, G, Alpha, N);
+            Iter := Iter + 1;
 
             --Vérifier les cas d'arret
             if Iter >= Max_Iter then
