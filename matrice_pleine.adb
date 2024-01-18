@@ -139,7 +139,9 @@ package body Matrice_Pleine is
     begin
         for I in 0 .. N - 1 loop
             for J in 0 .. N - 1 loop
+
                 M (I, J) := Alpha * M (I, J) + (1.0 - Alpha) / T_Reel (N);
+
             end loop;
         end loop;
     end Calcul_G;
@@ -188,7 +190,10 @@ package body Matrice_Pleine is
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
             Ligne := To_Unbounded_String (Get_Line (Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2, N);
-            Temp (S1)  := Temp (S1) + 1.0;
+
+            if (H (S1, S2) = 0.0) then -- un arc double compté pour un seul
+                Temp (S1) := Temp (S1) + 1.0;
+            end if;
             H (S1, S2) := 1.0;
         end loop;
 

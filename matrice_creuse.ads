@@ -52,10 +52,10 @@ package Matrice_Creuse is
    procedure Extraire (G : out T_Matrice_Creuse; Nom_Fichier : in String; N : in Integer);
 
    function Calcul_Creux
-     (Nom_Fichier : in String; N, Max_Iter : in Integer;
+     (Nom_Fichier : in String; N : in Integer; Max_Iter : in out Integer;
       Alpha, Eps  : in T_Reel) return T_Vecteur;
   
   function Calcul_creux_aux
-       (G : in out T_Matrice_Creuse; N, Max_Iter : in Integer;
+       (G : in out T_Matrice_Creuse; N : in Integer; Max_Iter : in out Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur;
 end Matrice_Creuse;

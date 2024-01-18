@@ -116,7 +116,6 @@ procedure PageRank is
                         raise Afficher_Doc_Exception; -- levée de l'xception associée
 
                     when others => -- cas d'option inconnue
-                        Afficher_Doc;
                         raise Arg_Option_Exception
                            with "Option inconnue : """ & Argument (I) &
                            """ ""./pagerank -H"" vous affichera la documentation complète de l'application PageRank.";
@@ -205,7 +204,7 @@ procedure PageRank is
         Put (Fichier_Poids, K, Width => 0);
         for I in 0 .. N - 1 loop
             New_Line (Fichier_Poids);
-            Put (Fichier_Poids, V_Trie (I), Fore => 1, Exp => 0);
+            Put (Fichier_Poids, Item => V_Trie (I), Fore => 1, Exp => 0);
         end loop;
         Close (Fichier_Poids);
 

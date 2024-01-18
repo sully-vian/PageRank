@@ -186,7 +186,7 @@ procedure Test_Pleine is
     end Test_Extraire_Arc;
 
 begin
-    New_Line;
+
     Put_Line ("----------| Test Matrice_Pleine |----------");
 
     New_Line;
