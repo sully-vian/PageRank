@@ -2,6 +2,7 @@ with Ada.Text_IO;           use Ada.Text_IO;
 with PageRank_Doc;          use PageRank_Doc;
 with PageRank_Exceptions;   use PageRank_Exceptions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.IO_Exceptions;
 
 package body Matrice_Pleine is
 
@@ -9,7 +10,7 @@ package body Matrice_Pleine is
     package Int_IO is new Ada.Text_IO.Integer_IO (Integer);
     use Int_IO;
 
-    -- * -------------------- OPÉRATIONS SUR LES VECTEURS --------------------
+    ---------------------- OPÉRATIONS SUR LES VECTEURS --------------------
 
     function Norme2 (V : in T_Vecteur) return T_Reel is
         S : T_Reel := 0.0;
@@ -29,7 +30,7 @@ package body Matrice_Pleine is
         return V3;
     end "-";
 
-    -- * -------------------- OPÉRATIONS SUR LES MATRICES --------------------
+    ---------------------- OPÉRATIONS SUR LES MATRICES --------------------
 
     function "+" (A, B : in T_Matrice) return T_Matrice is
         N : constant Integer := A'Length;
@@ -69,6 +70,26 @@ package body Matrice_Pleine is
         return C;
     end "*";
 
+    procedure Exponentiation_Rapide (M : in out T_Matrice; K : in Integer) is
+        N : constant Integer := M'Length;
+        B : T_Matrice        := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+    begin
+        if (K = 1) then
+            null;
+        elsif (K = 2) then
+            M := M * M;
+        elsif (K mod 2 = 0) then
+            B := M;
+            Exponentiation_Rapide (B, K / 2);
+            M := B * B;
+        else
+            B := M;
+            Exponentiation_Rapide (B, (K - 1) / 2);
+            B := B * B;
+            M := M * B;
+        end if;
+    end Exponentiation_Rapide;
+
     -- * -------------------- OPÉRATIONS TRANSVERSES --------------------
 
     function "*" (V : T_Vecteur; M : T_Matrice) return T_Vecteur is
@@ -87,43 +108,43 @@ package body Matrice_Pleine is
 
     -- * -------------------- OPÉRATIONS DU CALCUL DE PAGERANK --------------------
 
-    function Modif_1 (H : in T_Matrice) return T_Matrice is
-        N : constant Integer := H'Length;
-        S : T_Matrice        := H;
+    procedure Calcul_S (M : in out T_Matrice) is
+        N : constant Integer := M'Length;
         J : Integer;
-
     begin
-        for I in 0 .. N - 1 loop
-            -- Vérification de la nullité de la ligne
-            J := 0;
+        for I in 0 .. N - 1 loop -- pour chaque ligne
+
+            -- vérifier de la nullité de la ligne I
+            J := 0; -- indice de la colonne
             while (J < N) loop
-                if (H (I, J) = 0.0) then
+                if (M (I, J) = 0.0) then
                     J := J + 1;
                 else
+                    -- on force l'arrêt de la boucle TANT QUE dès qu'on sait que la ligne I est non nulle
                     J := N + 1;
                 end if;
             end loop;
 
-            if (J = N) then -- Si la ligne est nulle,
-                for J in 0 .. N - 1 loop -- on la remplace
-                    S (I, J) := 1.0 / T_Reel (N);
+            -- cas de ligne nulle : J a atteint N, on remplace cette ligne
+            if (J = N) then
+                for J in 0 .. N - 1 loop
+                    M (I, J) := 1.0 / T_Reel (N);
                 end loop;
             end if;
         end loop;
-        return S;
-    end Modif_1;
+    end Calcul_S;
 
-    function Modif_2 (S : in T_Matrice; Alpha : in T_Reel) return T_Matrice is
-        N : constant Integer   := S'Length;
-        E : constant T_Matrice := (0 .. N - 1 => (0 .. N - 1 => 1.0));
-        G : T_Matrice (0 .. N - 1, 0 .. N - 1);
+    procedure Calcul_G (M : in out T_Matrice; Alpha : in T_Reel) is
+        N : constant Integer := M'Length;
     begin
+        for I in 0 .. N - 1 loop
+            for J in 0 .. N - 1 loop
 
-        -- Calcul de G
-        G := Alpha * S + ((1.0 - Alpha) / T_Reel (N)) * E;
+                M (I, J) := Alpha * M (I, J) + (1.0 - Alpha) / T_Reel (N);
 
-        return G;
-    end Modif_2;
+            end loop;
+        end loop;
+    end Calcul_G;
 
     procedure Extraire_Arc
        (Arc : in String; S1, S2 : out Integer; N : in Integer)
@@ -138,90 +159,74 @@ package body Matrice_Pleine is
             raise Constraint_Error;
         end if;
     exception
-        when Data_Error | Fichier_Format_Exception => -- Format invalide
+        when Data_Error | Fichier_Format_Exception
+           | Ada.IO_Exceptions.End_Error => -- Format invalide
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with Arc & " est du mauvais format pour représenter un noeud.";
+               with """" & Arc & """" &
+               " est du mauvais format pour représenter un arc. ""./pagerank -H"" vous affichera la documentation complète de l'application PageRank.";
 
         when Constraint_Error => -- noeuds dans le mauvais intervalle
             Afficher_Exemple_Graphe;
             raise Fichier_Format_Exception
-               with Arc & " l'indice des noeuds est invalide.";
+               with """" & Arc & """" &
+               " est un arc dont l'indice des noeuds est invalide. ""./pagerank -H"" vous affichera la documentation complète de l'application PageRank.";
     end Extraire_Arc;
 
-    function Extraire
-       (Nom_Fichier : in String; N : in Integer) return T_Matrice
+    procedure Extraire
+       (H    : in out T_Matrice; Nom_Fichier : in String; N : in Integer;
+        Temp : in out T_Vecteur)
     is
-        Fichier    : File_Type;
-        Ligne      : Unbounded_String;
-        H          : T_Matrice := (0 .. N - 1 => (0 .. (N - 1) => 0.0));
-        Nb_Sortant : T_Vecteur := (0 .. N - 1 => 0.0);
-        S1, S2     : Integer;
+        Fichier : File_Type;
+        Ligne   : Unbounded_String;
+        S1, S2  : Integer;
     begin
-
         Open (File => Fichier, Mode => In_File, Name => Nom_Fichier);
 
         -- On lit la première ligne sans rien faire avec (on connaît déjà le nombe de noeuds)
-        Ligne := To_Unbounded_String (Get_Line (File => Fichier));
+        Ligne := To_Unbounded_String (Get_Line (Fichier));
 
         while not End_Of_File (Fichier) loop
-
             -- Lire la ligne, extraire les sommets de l'arc et stocker l'arc dans H
-            Ligne := To_Unbounded_String (Get_Line (File => Fichier));
+            Ligne := To_Unbounded_String (Get_Line (Fichier));
             Extraire_Arc (To_String (Ligne), S1, S2, N);
-            Nb_Sortant (S1) := Nb_Sortant (S1) + 1.0;
-            H (S1, S2)      := 1.0;
 
+            if (H (S1, S2) = 0.0) then -- un arc double compté pour un seul
+                Temp (S1) := Temp (S1) + 1.0;
+            end if;
+            H (S1, S2) := 1.0;
         end loop;
 
         Close (Fichier);
 
-        -- Remplacement des arcs par leur poids normalisé
-        -- on obtent une matrice (presque) stochastique
+        -- Remplacement des aecs par leur poids normalisé
+        -- on obtient une matrice (presque) stochastique
         for I in 0 .. N - 1 loop
-            if (Nb_Sortant (I) /= 0.0) then
+            if (Temp (I) /= 0.0) then
                 for J in 0 .. N - 1 loop
-                    H (I, J) := H (I, J) / Nb_Sortant (I);
+                    H (I, J) := H (I, J) / Temp (I);
                 end loop;
             end if;
         end loop;
 
-        return H;
-
     end Extraire;
-
-    function ExposantRapide (A : in T_Matrice; K : in Integer) return T_Matrice
-    is
-        N    : constant Integer := A'Length;
-        B, C : T_Matrice        := (0 .. N - 1 => (0 .. N - 1 => 0.0));
-    begin
-        if (K = 1) then
-            return A;
-        elsif (K mod 2 = 0) then
-            B := ExposantRapide (A, K / 2);
-            return B * B;
-        else
-            B := ExposantRapide (A, (K - 1) / 2);
-            C := B * B;
-            return A * C;
-        end if;
-    end ExposantRapide;
 
     -- Calcule le PageRank
     function Calcul_Plein
-       (Nom_Fichier : in String; N, Max_Iter : in Integer;
+       (Nom_Fichier : in String; N : in Integer; Max_Iter : in out Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur
     is
-        Exit_Flag            : Integer := 0;
-        Iter                 : Integer := 0;
-        H, S, G, GPuissanceK : T_Matrice (0 .. N - 1, 0 .. N - 1);
-        Pi, Temp             : T_Vecteur (0 .. N - 1);
+        Exit_Flag : Integer   := 0;
+        Iter      : Integer   := 0;
+        M         : T_Matrice := (0 .. N - 1 => (0 .. N - 1 => 0.0));
+        Pi, Temp  : T_Vecteur := (0 .. N - 1 => 0.0);
+        -- Temp a deux utilités : stocker le nombre d'arcs sortant par noeud dans Extraire et mémoriser la valeur de Pi dans la boucle TANT QUE
     begin
 
         -- Calcul de G
-        H := Extraire (Nom_Fichier, N);
-        S := Modif_1 (H);
-        G := Modif_2 (S, Alpha);
+        Extraire (M, Nom_Fichier, N, Temp); -- M contient H après cette étape
+        Calcul_S (M); -- M contient S après cette étape
+        Calcul_G (M, Alpha); -- M contient G après cette étape
 
         -- Initialisation de Pi
         Pi := (others => 1.0 / T_Reel (N));
@@ -230,7 +235,7 @@ package body Matrice_Pleine is
             -- Calculs successifs des poids
             while (Exit_Flag = 0) loop
                 Temp := Pi;
-                Pi   := Pi * G;
+                Pi   := Pi * M;
                 Iter := Iter + 1;
 
                 -- Vérifier les cas d'arret
@@ -242,10 +247,14 @@ package body Matrice_Pleine is
 
             end loop;
 
+            -- Max_Iter est en in out, le modifier permet de récupérer sa valeurpour l'afficher dans le fichier sortie en .prw
+            Max_Iter := Iter;
+
         else
             -- calcul de Pi par exponentiation rapide de G (on connaît déjà le nombre exact d'itérations)
-            GPuissanceK := ExposantRapide (G, Max_Iter);
-            Pi          := Pi * GPuissanceK;
+            Exponentiation_Rapide (M, Max_Iter);
+            -- M contient maintenant G^K
+            Pi := Pi * M;
         end if;
 
         return Pi;

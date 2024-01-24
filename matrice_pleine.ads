@@ -25,10 +25,12 @@ package Matrice_Pleine is
     -- Somme matrice + matrice
     function "+" (A, B : in T_Matrice) return T_Matrice;
 
-    function "*" (A,B : in T_Matrice) return T_Matrice;
+    function "*" (A, B : in T_Matrice) return T_Matrice;
 
     -- Produit scalaire * matrice
     function "*" (x : in T_Reel; A : in T_Matrice) return T_Matrice;
+
+    procedure Exponentiation_Rapide (M : in out T_Matrice; K : in Integer);
 
     -- * -------------------- OPÉRATIONS TRANSVERSES --------------------
 
@@ -37,21 +39,23 @@ package Matrice_Pleine is
 
     -- * -------------------- OPÉRATIONS DU CALCUL DE PAGERANK --------------------
 
-    -- Calcule puis renvoie S
-    function Modif_1 (H : in T_Matrice) return T_Matrice;
+    -- Calcule puis renvoie S dans H
+    procedure Calcul_S (M : in out T_Matrice);
 
-    -- Calcule puis Renvoie G
-    function Modif_2 (S : in T_Matrice; Alpha : in T_Reel) return T_Matrice;
+    -- Calcule puis Renvoie G dans M
+    procedure Calcul_G (M : in out T_Matrice; Alpha : in T_Reel);
 
     -- Extrait les noms des sommets d'un arc entré en chaine de caractères
-    procedure Extraire_Arc (Arc : in String; S1, S2 : out Integer; N : in Integer);
+    procedure Extraire_Arc
+       (Arc : in String; S1, S2 : out Integer; N : in Integer);
 
     -- Renvoie la matrice d'adjacence correspondant au fichier donné en entrée avec le nombre de noeuds du graphe
-    function Extraire
-       (Nom_Fichier : in String; N : in Integer) return T_Matrice;
+    procedure Extraire
+       (H    : in out T_Matrice; Nom_Fichier : in String; N : in Integer;
+        Temp : in out T_Vecteur);
 
     function Calcul_Plein
-       (Nom_Fichier : in String; N, Max_Iter : in Integer;
+       (Nom_Fichier : in String; N : in Integer; Max_Iter : in out Integer;
         Alpha, Eps  : in T_Reel) return T_Vecteur;
 
 end Matrice_Pleine;

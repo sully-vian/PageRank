@@ -50,6 +50,10 @@ procedure Test_Pleine is
         pragma Assert (Norme2 (V1) = 9.0);
         pragma Assert (Norme2 (V2) = 25.0);
         pragma Assert (Norme2 (V3) = 0.0);
+        Put_Line ("Test_Norme2 : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Norme2");
     end Test_Norme2;
 
     procedure Test_Soustraction_Vecteur is
@@ -63,6 +67,10 @@ procedure Test_Pleine is
         for I in A'Range loop
             pragma Assert (A (I) - B (I) = C (I));
         end loop;
+        Put_Line ("Test_Soustraction_Vecteur : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Soustraction_Vecteur");
     end Test_Soustraction_Vecteur;
 
     procedure Test_Addition_Matrice is
@@ -76,6 +84,10 @@ procedure Test_Pleine is
         for I in A'Range loop
             pragma Assert (A (I) + B (I) = C (I));
         end loop;
+        Put_Line ("Test_Addition_Matrice : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Addition_Matrice");
     end Test_Addition_Matrice;
 
     procedure Test_Produit_Matriciel is
@@ -85,6 +97,10 @@ procedure Test_Pleine is
            ((19.0, 22.0), (43.0, 50.0));
     begin
         pragma Assert (A * B = C);
+        Put_Line ("Test_Produit_Matriciel : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Produit_Matriciel");
     end Test_Produit_Matriciel;
 
     procedure Test_Multiplication_Scalaire_Matrice is
@@ -97,7 +113,40 @@ procedure Test_Pleine is
         for I in X'Range loop
             pragma Assert (X (I) * A = B (I));
         end loop;
+        Put_Line ("Test_Multiplication_Scalaire_Matrice : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Multiplication_Scalaire_Matrice");
     end Test_Multiplication_Scalaire_Matrice;
+
+    procedure Test_Exponentiation_Rapide is
+        A : constant array (0 .. 2) of T_Matrice (0 .. 1, 0 .. 1)         :=
+           (((1.0, 0.0), (0.0, 1.0)), ((1.0, 2.0), (3.0, 4.0)),
+            ((-3.0, -4.0), (-1.0, -2.0)));
+        B : constant array (0 .. 2, 0 .. 2) of T_Matrice (0 .. 1, 0 .. 1) :=
+           ((((1.0, 0.0), (0.0, 1.0)), ((1.0, 0.0), (0.0, 1.0)),
+             ((1.0, 0.0), (0.0, 1.0))),
+            (((165_751.0, 241_570.0), (362_355.0, 528_106.0)),
+             ((30_853.0, 44_966.0), (67_449.0, 98_302.0)),
+             ((37.0, 54.0), (81.0, 118.0))),
+            (((116_461.0, 181_860.0), (45_465.0, 70_996.0)),
+             ((-25_531.0, -39_868.0), (-9_967.0, -15_564.0)),
+             ((-59.0, -92.0), (-23.0, -36.0))));
+        K : constant array (0 .. 2) of Integer := (8, 7, 3);
+        C : T_Matrice (0 .. 1, 0 .. 1);
+    begin
+        for I in 0 .. 2 loop
+            for J in 0 .. 2 loop
+                C := A (I);
+                Exponentiation_Rapide (C, K (J));
+                pragma Assert (C = B (I, J));
+            end loop;
+        end loop;
+        Put_Line ("Test_Exponentiation_Rapide : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Exponentiation_Rapide");
+    end Test_Exponentiation_Rapide;
 
     procedure Test_Multiplication_Vecteur_Matrice is
         A : constant T_Matrice (0 .. 1, 0 .. 1) := ((1.0, 2.0), (3.0, 4.0));
@@ -109,22 +158,31 @@ procedure Test_Pleine is
         for I in X'Range loop
             pragma Assert (X (I) * A = B (I));
         end loop;
+        Put_Line ("Test_Multiplication_Vecteur_Matrice : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Multiplication_Vecteur_Matrice");
     end Test_Multiplication_Vecteur_Matrice;
 
     procedure Test_Extraire_Arc is
+        N       : constant array (0 .. 3) of Integer := (3, 5, 57, 435_443);
         Arcs    : constant array (0 .. 3) of Unbounded_String :=
            (To_Unbounded_String ("1 2"), To_Unbounded_String ("3 4"),
             To_Unbounded_String ("56 45"),
-            To_Unbounded_String ("435442 36552"));
+            To_Unbounded_String ("435_442 36_552"));
         Sommets : constant array (0 .. 3, 0 .. 1) of Integer  :=
            ((1, 2), (3, 4), (56, 45), (435_442, 36_552));
         S1, S2  : Integer;
     begin
         for I in Arcs'Range loop
-            Extraire_Arc (To_String (Arcs (I)), S1, S2);
+            Extraire_Arc (To_String (Arcs (I)), S1, S2, N (I));
             pragma Assert (S1 = Sommets (I, 0));
             pragma Assert (S2 = Sommets (I, 1));
         end loop;
+        Put_Line ("Test_Extraire_Arc : OK");
+    exception
+        when others =>
+            Put_Line ("Erreur dans Test_Extraire_Arc");
     end Test_Extraire_Arc;
 
 begin
@@ -133,31 +191,27 @@ begin
 
     New_Line;
     Test_Norme2;
-    Put_Line ("Test_Norme2 : OK");
 
     New_Line;
     Test_Soustraction_Vecteur;
-    Put_Line ("Test_Soustraction_Vecteur : OK");
 
     New_Line;
     Test_Addition_Matrice;
-    Put_Line ("Test_Addition_Matrice : OK");
 
     New_Line;
     Test_Produit_Matriciel;
-    Put_Line ("Test_Produit_Matriciel : OK");
 
     New_Line;
     Test_Multiplication_Scalaire_Matrice;
-    Put_Line ("Test_Multiplication_Scalaire_Matrice : OK");
+
+    New_Line;
+    Test_Exponentiation_Rapide;
 
     New_Line;
     Test_Multiplication_Vecteur_Matrice;
-    Put_Line ("Test_Multiplication_Vecteur_Matrice : OK");
 
     New_Line;
     Test_Extraire_Arc;
-    Put_Line ("Test_Extraire_Arc : OK");
 
     New_Line;
     Put_Line ("----------| Fin Test Matrice_Pleine |----------");

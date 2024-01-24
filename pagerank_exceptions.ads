@@ -8,6 +8,8 @@ package PageRank_Exceptions is
 
     Fichier_Format_Exception : exception; -- le fichier entré n'est pas dans le bon format
 
+    Fichier_Vide_Exception : exception; -- le fichier entré est vide
+
     Afficher_Doc_Exception : exception; -- la documentation a été demandée (et affichée)
 
 end PageRank_Exceptions;
